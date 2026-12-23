@@ -1,0 +1,10 @@
+node_modules/
+*.log
+pnpm-debug.log*
+*.tgz
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Workspace tabs",
+    "description": "Adds workspace tabs and a Home tab, shows only the active workspace's sessions in the sidebar, and offers a compact New session button.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
