@@ -58,8 +58,7 @@ function runEsbuild(cli) {
   const tempDir = mkdtempSync(join(tmpdir(), 'dsh-workspace-tabs-'))
   const rawBundle = join(tempDir, 'client.iife.js')
   try {
-    const result = spawnSync(process.execPath, [
-      cli,
+    const esbuildArgs = [
       'src/main.js',
       '--bundle',
       '--format=iife',
@@ -72,7 +71,12 @@ function runEsbuild(cli) {
       '--keep-names',
       '--log-level=warning',
       `--outfile=${rawBundle}`,
-    ], { cwd: root, stdio: 'inherit' })
+    ]
+    // On Windows the esbuild bin is a Node launcher script; on Linux/macOS it
+    // is the native executable itself, so it must be spawned directly.
+    const result = process.platform === 'win32'
+      ? spawnSync(process.execPath, [cli, ...esbuildArgs], { cwd: root, stdio: 'inherit' })
+      : spawnSync(cli, esbuildArgs, { cwd: root, stdio: 'inherit' })
     if (result.error) throw result.error
     if (result.status !== 0) return undefined
     return readFileSync(rawBundle, 'utf8')
