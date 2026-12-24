@@ -6,6 +6,25 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Workspace tab status priority is now **Waiting for input** (approval/question/plan review) > **Answer ready** (unread/failed) > **Work in progress**; pending interactions are no longer hidden by running work in the same workspace.
+- The running indicator is now an explicit rotating spinner (also rotated inside the compact pinned-tab badge) with `prefers-reduced-motion` fallback; the Russian label is «Идёт работа», English «Working…».
+- Pinned tabs with a visible title show a small DSH pin glyph in the upper-right corner of the tab icon, with a localized tooltip and accessible label (**Закреплено** / Pinned).
+
+### Added
+
+- Tab drag-and-drop reordering with same-group rules for pinned and regular tabs, plus `Ctrl+Shift+Left/Right` keyboard reordering.
+- Pinned tabs: pinned-first ordering, compact icon-only rendering by default, optional visible title, no close button, and pin/unpin actions; the Home tab stays fixed.
+- The Home tab is now icon-only and uses the official DeepSeek fish mark from DSH's own artwork; its name remains as tooltip and accessible label.
+- Built-in tab icon set (workspace-specific default icon plus 35 selectable icons) with a picker in the tab settings dialog; no extra dependency.
+- Custom tab icon from an absolute path on the DSH computer (`C:\icons\app.ico`, `/home/me/icon.png`, UNC paths) or an `http(s)` image URL, with input/apply in the tab settings dialog, validation, `api/file` loading for local files, no-referrer remote loading, built-in fallback on load failure, and persistence in `localStorage`.
+- The automatic default workspace (`default-workspace`) gets a house icon, is pinned by default, and shows its title by default. Explicit unpin/title choices are stored and survive reloads.
+- Tab context menu actions (**Tab settings**, **Pin/Unpin**, **Show/Hide title** for pinned tabs, **Close**) through the standard DSH context menu, and a sliders button / `F2` shortcut for the active tab.
+- Tab settings modal in `shell.overlay` with icon selection, pin switch, title switch for pinned tabs, focus trap, Escape/backdrop dismissal, and immediate persistence.
+- Pin, title, and icon preferences persisted with the existing tab state; removed workspaces and closed tabs are reconciled.
+- en/ru/zh labels for the new actions and icon names; README and DETAIL documents updated.
+
 ## [0.1.0-rc.1] - 2026-12-23
 
 ### Added

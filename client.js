@@ -11,18 +11,46 @@ window.__ModuleLoader__.load({
     const SETTINGS_NS = 'dsh-workspace-tabs'
     const HOME_PANEL_ID = 'workspace-tabs-home'
     const STORAGE_KEY = 'dsh.workspace-tabs.v1'
-    const EMPTY_STATE = Object.freeze({ openTabs: [], activeTab: null, lastSession: {} })
-
     const CSS = `
-.dswt-tabs-header { min-width: 0; max-width: min(48vw, 540px); }
-.dswt-tabs { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.dswt-tabs::-webkit-scrollbar { display: none; }
-.dswt-tabWrap { display: inline-flex; align-items: center; min-width: 0; flex: 0 0 auto; border-radius: 8px; }
-.dswt-tabWrapActive { background: var(--dsw-alias-interactive-bg-hover); }
-.dswt-tab { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-width: 0; max-width: 190px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 18px; cursor: pointer; }
-.dswt-tab:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
-.dswt-tabActive { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); box-shadow: inset 0 -2px 0 var(--dsw-alias-brand-primary); }
-.dswt-tabTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dswt-tabs-header { min-width: 0; -webkit-app-region: no-drag; }
+/* Conversation header integration: the workspace tabs take their own full-width row above the title. */
+header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-conversation-header-leading] { display: contents; }
+header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) .dswt-tabs-header { grid-column: 1 / -1; grid-row: 1; width: 100%; padding: 8px 0 6px; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
+header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) > :not([data-conversation-header-leading]) { grid-column: 1 / -1; }
+header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-slot="conversation.session.header"] > * { grid-column: 1 / -1; }
+.dswt-statusDot { position: relative; display: inline-block; flex: none; width: 10px; height: 10px; }
+.dswt-statusDot::after { content: ''; position: absolute; inset: 20%; border-radius: 50%; background: currentColor; }
+.dswt-statusDot[data-state="done"] { color: var(--dsw-alias-state-success-primary); }
+.dswt-statusDot[data-state="warning"] { color: var(--dsw-alias-state-warn-primary); }
+.dswt-statusDot[data-state="error"] { color: var(--dsw-alias-state-error-primary); }
+    .dswt-statusSpinner { display: inline-block; flex: none; box-sizing: border-box; width: 12px; height: 12px; border: 1.5px solid var(--dsw-alias-label-tertiary); border-top-color: transparent; border-radius: 50%; animation: dswt-spin 1.5s linear infinite; will-change: transform; }
+    @keyframes dswt-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .dswt-statusSpinner { animation: none; will-change: auto; } }
+    .dswt-tabBar { display: flex; flex: 1 1 auto; align-items: flex-end; gap: 2px; width: 100%; min-width: 0; }
+    .dswt-tabs { display: flex; flex: 1 1 0; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .dswt-tabs::-webkit-scrollbar { display: none; }
+    .dswt-tabWrap { position: relative; display: inline-flex; align-items: center; min-width: 0; flex: 0 0 auto; border-radius: 8px; user-select: none; }
+    .dswt-tabWrap:hover { background: var(--dsw-alias-interactive-bg-hover); }
+    .dswt-tabWrapActive { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 0 -2px 0 var(--dsw-alias-state-business-primary); }
+    .dswt-tabWrapDragging { opacity: 0.45; }
+    .dswt-tabWrapDropBefore::before, .dswt-tabWrapDropAfter::after { content: ''; position: absolute; top: 4px; bottom: 4px; width: 2px; border-radius: 1px; background: var(--dsw-alias-state-business-primary); pointer-events: none; }
+    .dswt-tabWrapDropBefore::before { left: -2px; }
+    .dswt-tabWrapDropAfter::after { right: -2px; }
+    .dswt-tab { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-width: 0; max-width: 190px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 18px; cursor: pointer; }
+    .dswt-tab:hover { color: var(--dsw-alias-label-primary); }
+    .dswt-tabActive { background: transparent; color: var(--dsw-alias-label-primary); }
+    .dswt-tabCompact { max-width: none; padding: 0 7px; }
+    .dswt-tabIconWrap { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; }
+    .dswt-tabCustomIcon { display: block; flex: none; width: 16px; height: 16px; object-fit: contain; border-radius: 3px; pointer-events: none; }
+    .dswt-previewCustomIcon { display: block; width: 20px; height: 20px; object-fit: contain; border-radius: 4px; }
+    .dswt-tabStatusBadge { position: absolute; right: -5px; bottom: -5px; display: inline-flex; align-items: center; justify-content: center; padding: 1px; border-radius: 50%; background: var(--dsw-alias-bg-base); pointer-events: none; }
+    .dswt-tabStatusBadge .dswt-statusDot { width: 7px; height: 7px; }
+    .dswt-tabStatusBadge .dswt-statusSpinner { width: 9px; height: 9px; border-width: 1.2px; }
+    .dswt-tabPinBadge { position: absolute; right: -5px; top: -5px; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; padding: 1px; box-sizing: border-box; border-radius: 50%; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-caption); pointer-events: none; }
+    .dswt-tabTools { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin-bottom: 1px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+    .dswt-tabTools:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+    .dswt-tabTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dswt-tabClose { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; margin-left: -6px; border: 0; border-radius: 5px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
 .dswt-tabClose:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
 .dswt-sidebar { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; }
@@ -64,8 +92,9 @@ window.__ModuleLoader__.load({
 .dswt-noticeError { color: var(--dsw-alias-state-error-primary); }
 .dswt-empty { padding: 18px 12px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; text-align: center; }
 .dswt-home { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--dsw-alias-bg-base); }
-.dswt-homeTabs { display: flex; flex: none; align-items: center; box-sizing: border-box; padding: calc(var(--dsh-frame-top-clearance, 0px) + 10px) 20px 0; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
+.dswt-homeTabs { display: flex; flex: none; align-items: center; box-sizing: border-box; padding: 8px 20px 0; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
 .dswt-homeContent { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 24px; }
+.dswt-homeStart { display: flex; flex-direction: column; height: clamp(280px, 42vh, 380px); margin-top: 18px; padding-top: 8px; border-top: 0.5px solid var(--dsw-alias-border-l1); }
 .dswt-homeTop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .dswt-homeHeading { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 2px; }
 .dswt-homeTitle { margin: 0; color: var(--dsw-alias-label-primary); font-size: 18px; font-weight: 600; line-height: 24px; }
@@ -94,8 +123,45 @@ window.__ModuleLoader__.load({
 .dswt-switch:disabled { opacity: 0.6; cursor: default; }
 .dswt-switchKnob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--dsw-alias-bg-base); transition: transform 120ms ease; }
 .dswt-switch[aria-checked="true"] .dswt-switchKnob { transform: translateX(16px); }
-:where(.dswt-tabs, .dswt-sidebar, .dswt-home, .dswt-settingsRow) :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-@media (prefers-reduced-motion: reduce) { .dswt-switchKnob { transition: none; } }
+    :where(.dswt-tabBar, .dswt-sidebar, .dswt-home, .dswt-settingsRow, .dswt-dialogRoot) :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+    @media (prefers-reduced-motion: reduce) { .dswt-switchKnob { transition: none; } }
+    .dswt-dialogRoot { pointer-events: auto; position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: max(24px, var(--dsh-frame-overlay-top, 24px)) 24px; }
+    .dswt-dialogMask { position: absolute; inset: var(--dsh-frame-chrome-top, 0px) 0 0; background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur, blur(4px)); }
+    .dswt-dialog { position: relative; z-index: 1; display: flex; flex-direction: column; box-sizing: border-box; width: min(460px, 100%); max-height: 100%; overflow: hidden; border-radius: var(--dsw-radius-panel, 16px); background: var(--dsw-alias-bg-layer-2); box-shadow: var(--dsw-elevation-prominent); color: var(--dsw-alias-label-primary); }
+    .dswt-dialog:focus { outline: none; }
+    .dswt-dialogHeader { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; padding: 22px 24px 12px; }
+    .dswt-dialogTitle { margin: 0; color: var(--dsw-alias-label-primary); font-size: 16px; line-height: 24px; font-weight: 500; }
+    .dswt-dialogClose { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+    .dswt-dialogClose:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+    .dswt-dialogBody { display: flex; flex: 1 1 auto; flex-direction: column; gap: 18px; min-width: 0; min-height: 0; overflow-y: auto; padding: 8px 24px 20px; }
+    .dswt-dialogSubject { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
+    .dswt-dialogSubjectIcon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; color: var(--dsw-alias-label-primary); }
+    .dswt-dialogSubjectText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .dswt-dialogSubjectTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; }
+    .dswt-dialogSubjectPath { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
+    .dswt-dialogSection { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .dswt-dialogLabel { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; font-weight: 500; }
+    .dswt-iconGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; max-height: 182px; overflow-y: auto; padding: 2px; }
+    .dswt-iconChoice { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0; border: 0.5px solid transparent; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+    .dswt-iconChoice:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+    .dswt-iconChoiceActive { background: var(--dsw-alias-interactive-bg-active); border-color: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-label-primary); }
+    .dswt-previewCustomIconLarge { width: 24px; height: 24px; }
+    .dswt-customIconPreview { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); }
+    .dswt-customIconPreviewGlyph { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; }
+    .dswt-customIconPreviewText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+    .dswt-customIconForm { display: flex; gap: 8px; min-width: 0; }
+    .dswt-customIconInput { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 8px; outline: none; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; line-height: 18px; }
+    .dswt-customIconInput::placeholder { color: var(--dsw-alias-label-secondary); opacity: 0.75; }
+    .dswt-customIconInput[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
+    .dswt-customIconForm .dswt-primaryButton { height: 34px; }
+    .dswt-customIconCurrent { display: flex; flex-wrap: wrap; gap: 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; word-break: break-all; }
+    .dswt-customIconCurrentLabel { flex: none; color: var(--dsw-alias-label-secondary); }
+    .dswt-dialogRows { display: flex; flex-direction: column; gap: 14px; }
+    .dswt-dialogRow { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .dswt-dialogRowText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .dswt-dialogRowTitle { color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
+    .dswt-dialogRowDescription { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+    .dswt-dialogFooter { display: flex; flex: none; justify-content: flex-end; gap: 8px; padding: 0 24px 24px; }
 `
 
     const en = {
@@ -130,6 +196,12 @@ window.__ModuleLoader__.load({
       timeMinutes: '{n}m',
       timeHours: '{n}h',
       timeDays: '{n}d',
+      'status.running': 'Working…',
+      'status.waitingAnswer': 'Waiting for answer',
+      'status.waitingApproval': 'Waiting for approval',
+      'status.planReview': 'Plan awaiting review',
+      'status.unread': 'Answer ready',
+      'status.failed': 'Run failed',
       'settings.startup.title': 'Startup tab',
       'settings.startup.description': 'Open the last active tab or Home when DSH starts.',
       'settings.startup.last': 'Last active tab',
@@ -137,6 +209,65 @@ window.__ModuleLoader__.load({
       'settings.compact.title': 'Compact New session button',
       'settings.compact.description': 'Hide the top New session button and show a smaller one under the plugin shortcuts in the sidebar.',
       'settings.saveFailed': 'Could not save the setting.',
+      close: 'Close',
+      'tabSettings.open': 'Tab settings',
+      'tabSettings.title': 'Tab settings',
+      'tabSettings.icon': 'Icon',
+      'tabSettings.pin': 'Pin tab',
+      'tabSettings.unpin': 'Unpin tab',
+      'tabSettings.pinDescription': 'Pinned tabs stay on the left, have no close button, and can show either just an icon or a title.',
+      'tabSettings.showTitle': 'Show title',
+      'tabSettings.showTitleDescription': 'Show the workspace name next to the icon on a pinned tab.',
+      'tabSettings.customIcon': 'Custom icon',
+      'tabSettings.customIconPlaceholder': 'Image path, or https://… URL',
+      'tabSettings.customIconHint': 'Absolute path on this computer (for example C:\\icons\\app.ico or /home/me/icon.png) or an http(s) image URL.',
+      'tabSettings.applyCustomIcon': 'Apply',
+      'tabSettings.customIconInvalid': 'Enter an absolute file path or an http(s) URL.',
+      'tabSettings.customIconCurrent': 'Current source:',
+      'tabSettings.customIconLoading': 'Loading image…',
+      'tabSettings.customIconLoadFailed': 'The image could not be loaded. The built-in icon is shown instead.',
+      'tabSettings.done': 'Done',
+      'tabMenu.close': 'Close tab',
+      'tabMenu.showTitle': 'Show title',
+      'tabMenu.hideTitle': 'Hide title',
+      'tabPinnedTitle': 'Pinned: {name}',
+      'tabPinBadge': 'Pinned',
+      'icon.default': 'Default',
+      'icon.house': 'House',
+      'icon.code': 'Code',
+      'icon.terminal': 'Terminal',
+      'icon.book': 'Book',
+      'icon.briefcase': 'Work',
+      'icon.rocket': 'Rocket',
+      'icon.flask': 'Experiment',
+      'icon.wrench': 'Tools',
+      'icon.bug': 'Bug',
+      'icon.database': 'Database',
+      'icon.cloud': 'Cloud',
+      'icon.server': 'Server',
+      'icon.globe': 'Web',
+      'icon.chat': 'Chat',
+      'icon.mail': 'Mail',
+      'icon.calendar': 'Calendar',
+      'icon.clock': 'Time',
+      'icon.star': 'Star',
+      'icon.heart': 'Favorite',
+      'icon.bookmark': 'Bookmark',
+      'icon.tag': 'Tag',
+      'icon.lightbulb': 'Idea',
+      'icon.target': 'Goal',
+      'icon.palette': 'Design',
+      'icon.camera': 'Camera',
+      'icon.music': 'Music',
+      'icon.gamepad': 'Games',
+      'icon.plane': 'Travel',
+      'icon.graduation': 'Study',
+      'icon.shield': 'Security',
+      'icon.zap': 'Fast',
+      'icon.layers': 'Layers',
+      'icon.git': 'Branch',
+      'icon.file': 'Document',
+      'icon.box': 'Box',
     }
 
     const ru = {
@@ -171,6 +302,12 @@ window.__ModuleLoader__.load({
       timeMinutes: '{n} мин',
       timeHours: '{n} ч',
       timeDays: '{n} д',
+      'status.running': 'Идёт работа',
+      'status.waitingAnswer': 'Ожидание ответа',
+      'status.waitingApproval': 'Ожидание одобрения',
+      'status.planReview': 'План ожидает рассмотрения',
+      'status.unread': 'Есть ответ',
+      'status.failed': 'Ошибка выполнения',
       'settings.startup.title': 'Вкладка при запуске',
       'settings.startup.description': 'Открывать последнюю активную вкладку или «Домашнюю» при запуске DSH.',
       'settings.startup.last': 'Последняя вкладка',
@@ -178,6 +315,65 @@ window.__ModuleLoader__.load({
       'settings.compact.title': 'Компактная кнопка «Новая сессия»',
       'settings.compact.description': 'Скрыть верхнюю кнопку «Новая сессия» и показать меньшую под списком плагинов в левой панели.',
       'settings.saveFailed': 'Не удалось сохранить настройку.',
+      close: 'Закрыть',
+      'tabSettings.open': 'Настройки вкладки',
+      'tabSettings.title': 'Настройки вкладки',
+      'tabSettings.icon': 'Иконка',
+      'tabSettings.pin': 'Закрепить вкладку',
+      'tabSettings.unpin': 'Открепить вкладку',
+      'tabSettings.pinDescription': 'Закреплённые вкладки остаются слева, не имеют крестика и могут показываться только значком или с названием.',
+      'tabSettings.showTitle': 'Показывать название',
+      'tabSettings.showTitleDescription': 'Показывать название рабочего пространства рядом с иконкой у закреплённой вкладки.',
+      'tabSettings.customIcon': 'Своя иконка',
+      'tabSettings.customIconPlaceholder': 'Путь к изображению или URL https://…',
+      'tabSettings.customIconHint': 'Абсолютный путь на этом компьютере (например, C:\\icons\\app.ico или /home/me/icon.png) или http(s)-URL изображения.',
+      'tabSettings.applyCustomIcon': 'Применить',
+      'tabSettings.customIconInvalid': 'Укажите абсолютный путь к файлу или http(s)-URL.',
+      'tabSettings.customIconCurrent': 'Текущий источник:',
+      'tabSettings.customIconLoading': 'Загрузка изображения…',
+      'tabSettings.customIconLoadFailed': 'Не удалось загрузить изображение. Показывается встроенная иконка.',
+      'tabSettings.done': 'Готово',
+      'tabMenu.close': 'Закрыть вкладку',
+      'tabMenu.showTitle': 'Показать название',
+      'tabMenu.hideTitle': 'Скрыть название',
+      'tabPinnedTitle': 'Закреплено: {name}',
+      'tabPinBadge': 'Закреплено',
+      'icon.default': 'По умолчанию',
+      'icon.house': 'Домик',
+      'icon.code': 'Код',
+      'icon.terminal': 'Терминал',
+      'icon.book': 'Книга',
+      'icon.briefcase': 'Работа',
+      'icon.rocket': 'Ракета',
+      'icon.flask': 'Эксперимент',
+      'icon.wrench': 'Инструменты',
+      'icon.bug': 'Ошибка',
+      'icon.database': 'База данных',
+      'icon.cloud': 'Облако',
+      'icon.server': 'Сервер',
+      'icon.globe': 'Сеть',
+      'icon.chat': 'Чат',
+      'icon.mail': 'Почта',
+      'icon.calendar': 'Календарь',
+      'icon.clock': 'Время',
+      'icon.star': 'Звезда',
+      'icon.heart': 'Избранное',
+      'icon.bookmark': 'Закладка',
+      'icon.tag': 'Тег',
+      'icon.lightbulb': 'Идея',
+      'icon.target': 'Цель',
+      'icon.palette': 'Дизайн',
+      'icon.camera': 'Камера',
+      'icon.music': 'Музыка',
+      'icon.gamepad': 'Игры',
+      'icon.plane': 'Путешествие',
+      'icon.graduation': 'Учёба',
+      'icon.shield': 'Безопасность',
+      'icon.zap': 'Быстро',
+      'icon.layers': 'Слои',
+      'icon.git': 'Ветка',
+      'icon.file': 'Документ',
+      'icon.box': 'Коробка',
     }
 
     const zh = {
@@ -212,6 +408,12 @@ window.__ModuleLoader__.load({
       timeMinutes: '{n}分钟',
       timeHours: '{n}小时',
       timeDays: '{n}天',
+      'status.running': '正在工作…',
+      'status.waitingAnswer': '等待回答',
+      'status.waitingApproval': '等待审批',
+      'status.planReview': '计划待审',
+      'status.unread': '有回复',
+      'status.failed': '运行出错',
       'settings.startup.title': '启动时标签页',
       'settings.startup.description': '启动 DSH 时打开上次活动的标签页或主页。',
       'settings.startup.last': '上次的标签页',
@@ -219,6 +421,65 @@ window.__ModuleLoader__.load({
       'settings.compact.title': '紧凑的“新建会话”按钮',
       'settings.compact.description': '隐藏顶部“新建会话”按钮，并在左侧栏的插件快捷入口下方显示更小的按钮。',
       'settings.saveFailed': '无法保存设置。',
+      close: '关闭',
+      'tabSettings.open': '标签页设置',
+      'tabSettings.title': '标签页设置',
+      'tabSettings.icon': '图标',
+      'tabSettings.pin': '固定标签页',
+      'tabSettings.unpin': '取消固定标签页',
+      'tabSettings.pinDescription': '已固定的标签页会留在左侧，没有关闭按钮，可以仅显示图标或同时显示标题。',
+      'tabSettings.showTitle': '显示标题',
+      'tabSettings.showTitleDescription': '在已固定标签页的图标旁显示工作区名称。',
+      'tabSettings.customIcon': '自定义图标',
+      'tabSettings.customIconPlaceholder': '图片路径或 https://… URL',
+      'tabSettings.customIconHint': '本机上的绝对路径（例如 C:\\icons\\app.ico 或 /home/me/icon.png），或图片的 http(s) URL。',
+      'tabSettings.applyCustomIcon': '应用',
+      'tabSettings.customIconInvalid': '请输入绝对文件路径或 http(s) URL。',
+      'tabSettings.customIconCurrent': '当前来源：',
+      'tabSettings.customIconLoading': '正在加载图片…',
+      'tabSettings.customIconLoadFailed': '无法加载图片，已改显示内置图标。',
+      'tabSettings.done': '完成',
+      'tabMenu.close': '关闭标签页',
+      'tabMenu.showTitle': '显示标题',
+      'tabMenu.hideTitle': '隐藏标题',
+      'tabPinnedTitle': '已固定：{name}',
+      'tabPinBadge': '已固定',
+      'icon.default': '默认',
+      'icon.house': '房屋',
+      'icon.code': '代码',
+      'icon.terminal': '终端',
+      'icon.book': '书籍',
+      'icon.briefcase': '工作',
+      'icon.rocket': '火箭',
+      'icon.flask': '实验',
+      'icon.wrench': '工具',
+      'icon.bug': '缺陷',
+      'icon.database': '数据库',
+      'icon.cloud': '云',
+      'icon.server': '服务器',
+      'icon.globe': '网络',
+      'icon.chat': '聊天',
+      'icon.mail': '邮件',
+      'icon.calendar': '日历',
+      'icon.clock': '时间',
+      'icon.star': '星标',
+      'icon.heart': '收藏',
+      'icon.bookmark': '书签',
+      'icon.tag': '标签',
+      'icon.lightbulb': '想法',
+      'icon.target': '目标',
+      'icon.palette': '设计',
+      'icon.camera': '相机',
+      'icon.music': '音乐',
+      'icon.gamepad': '游戏',
+      'icon.plane': '旅行',
+      'icon.graduation': '学习',
+      'icon.shield': '安全',
+      'icon.zap': '快速',
+      'icon.layers': '层',
+      'icon.git': '分支',
+      'icon.file': '文档',
+      'icon.box': '盒子',
     }
 
     function cx(...values) { return values.filter(Boolean).join(' ') }
@@ -232,6 +493,59 @@ window.__ModuleLoader__.load({
     function workspaceTitle(workspace, t) {
       const title = workspace.title || basename(workspace.path)
       return title === 'default-workspace' ? t('defaultWorkspace') : title
+    }
+
+    /** The automatic first-use workspace keeps its stored title; DSH displays it as the default workspace. */
+    function isDefaultWorkspace(workspace) {
+      return workspace !== undefined && workspace !== null
+        && (workspace.title || basename(workspace.path)) === 'default-workspace'
+    }
+
+    function defaultTabIcon(workspace) {
+      return isDefaultWorkspace(workspace) ? 'house' : 'folder'
+    }
+
+    function tabIconName(workspace, prefs) {
+      return typeof prefs?.icon === 'string' && TAB_ICON_SET.has(prefs.icon) ? prefs.icon : defaultTabIcon(workspace)
+    }
+
+    const CUSTOM_ICON_MAX_LENGTH = 4096
+
+    function isAbsoluteIconPath(value) {
+      return value.startsWith('/') || /^[A-Za-z]:[\\/]/.test(value) || value.startsWith('\\\\')
+    }
+
+    /**
+     * A custom tab icon is either an absolute file path on the Host or an
+     * http(s) image URL. Returns the normalized source, or undefined when the
+     * value cannot name an image.
+     */
+    function normalizeCustomIcon(value) {
+      if (typeof value !== 'string') return undefined
+      const trimmed = value.trim()
+      if (trimmed === '' || trimmed.length > CUSTOM_ICON_MAX_LENGTH) return undefined
+      if (/[\u0000-\u001f\u007f]/.test(trimmed)) return undefined
+      if (isAbsoluteIconPath(trimmed)) return trimmed
+      try {
+        const url = new URL(trimmed)
+        if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== '') return url.href
+      } catch (_error) {
+        // Not an absolute URL; the value is not a usable icon source.
+      }
+      return undefined
+    }
+
+    /** Image source for a custom icon: the remote URL as-is, or DSH's authenticated local file route. */
+    function customIconImageUrl(value) {
+      const normalized = normalizeCustomIcon(value)
+      if (normalized === undefined) return undefined
+      if (/^https?:\/\//i.test(normalized)) return normalized
+      if (typeof document === 'undefined' || typeof document.baseURI !== 'string') return undefined
+      try {
+        return new URL(`api/file?path=${encodeURIComponent(normalized)}`, document.baseURI).href
+      } catch (_error) {
+        return undefined
+      }
     }
 
     function findWorkspace(workspaces, sessionId) {
@@ -284,15 +598,42 @@ window.__ModuleLoader__.load({
       return left.activeTab === right.activeTab
         && sameArray(left.openTabs, right.openTabs)
         && sameMap(left.lastSession, right.lastSession)
+        && samePrefs(left.tabPrefs ?? {}, right.tabPrefs ?? {})
+    }
+
+    function samePrefs(left, right) {
+      const keys = Object.keys(left)
+      return keys.length === Object.keys(right).length && keys.every((key) => {
+        const a = left[key]
+        const b = right[key]
+        return a === b || (a !== undefined && b !== undefined
+          && a.pinned === b.pinned && a.showLabel === b.showLabel
+          && a.icon === b.icon && a.customIcon === b.customIcon)
+      })
+    }
+
+    /** Keep pinned tabs as a stable prefix while preserving each group's relative order. */
+    function normalizeTabOrder(openTabs, tabPrefs) {
+      const pinned = []
+      const rest = []
+      for (const id of openTabs) {
+        if (tabPrefs[id]?.pinned === true) pinned.push(id)
+        else rest.push(id)
+      }
+      return [...pinned, ...rest]
+    }
+
+    function emptyState() {
+      return { openTabs: [], activeTab: null, lastSession: {}, tabPrefs: {} }
     }
 
     function loadState() {
       try {
-        if (typeof localStorage === 'undefined') return { ...EMPTY_STATE }
+        if (typeof localStorage === 'undefined') return emptyState()
         const raw = localStorage.getItem(STORAGE_KEY)
-        if (raw === null) return { ...EMPTY_STATE }
+        if (raw === null) return emptyState()
         const parsed = JSON.parse(raw)
-        if (parsed === null || typeof parsed !== 'object' || parsed.version !== 1) return { ...EMPTY_STATE }
+        if (parsed === null || typeof parsed !== 'object' || parsed.version !== 1) return emptyState()
         const openTabs = Array.isArray(parsed.openTabs)
           ? [...new Set(parsed.openTabs.filter(value => typeof value === 'string'))]
           : []
@@ -303,9 +644,24 @@ window.__ModuleLoader__.load({
             if (typeof sessionId === 'string') lastSession[workspaceId] = sessionId
           }
         }
-        return { openTabs, activeTab, lastSession }
+        const tabPrefs = {}
+        if (parsed.tabPrefs !== null && typeof parsed.tabPrefs === 'object') {
+          for (const [workspaceId, value] of Object.entries(parsed.tabPrefs)) {
+            if (value === null || typeof value !== 'object') continue
+            const pref = {}
+            if (typeof value.pinned === 'boolean') pref.pinned = value.pinned
+            if (typeof value.showLabel === 'boolean') pref.showLabel = value.showLabel
+            if (typeof value.icon === 'string' && TAB_ICON_SET.has(value.icon)) pref.icon = value.icon
+            if (typeof value.customIcon === 'string') {
+              const customIcon = normalizeCustomIcon(value.customIcon)
+              if (customIcon !== undefined) pref.customIcon = customIcon
+            }
+            if (Object.keys(pref).length > 0) tabPrefs[workspaceId] = pref
+          }
+        }
+        return { openTabs: normalizeTabOrder(openTabs, tabPrefs), activeTab, lastSession, tabPrefs }
       } catch (_error) {
-        return { ...EMPTY_STATE }
+        return emptyState()
       }
     }
 
@@ -317,6 +673,7 @@ window.__ModuleLoader__.load({
           openTabs: state.openTabs,
           activeTab: state.activeTab,
           lastSession: state.lastSession,
+          tabPrefs: state.tabPrefs,
         }))
       } catch (_error) {
         // A full or blocked storage must not break navigation.
@@ -328,6 +685,306 @@ window.__ModuleLoader__.load({
         width: size, height: size, viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor',
         strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false',
       }
+    }
+
+    const ICON_SHAPES = {
+      folder: [['path', { d: 'M3 6.5A1.5 1.5 0 0 1 4.5 5h3.1l1.5 2h6.4A1.5 1.5 0 0 1 17 8.5v6A1.5 1.5 0 0 1 15.5 16h-11A1.5 1.5 0 0 1 3 14.5z' }]],
+      house: [
+        ['path', { d: 'M3.5 9.5 10 4l6.5 5.5' }],
+        ['path', { d: 'M5.5 8.5V16h9V8.5' }],
+      ],
+      code: [
+        ['path', { d: 'M7.5 6 3.5 10l4 4' }],
+        ['path', { d: 'M12.5 6l4 4-4 4' }],
+        ['path', { d: 'M11 4.5l-2 11' }],
+      ],
+      terminal: [
+        ['rect', { x: 3, y: 4, width: 14, height: 12, rx: 2 }],
+        ['path', { d: 'M6.5 8l2.5 2-2.5 2' }],
+        ['path', { d: 'M10.5 12.5h3' }],
+      ],
+      book: [
+        ['path', { d: 'M10 5.5C8.5 4.6 6.3 4.4 4 5v10c2.3-.6 4.5-.4 6 .5 1.5-.9 3.7-1.1 6-.5V5c-2.3-.6-4.5-.4-6 .5z' }],
+        ['path', { d: 'M10 5.5v10' }],
+      ],
+      briefcase: [
+        ['rect', { x: 3, y: 6.5, width: 14, height: 9.5, rx: 1.5 }],
+        ['path', { d: 'M7.5 6.5V5.5A1.5 1.5 0 0 1 9 4h2a1.5 1.5 0 0 1 1.5 1.5v1' }],
+        ['path', { d: 'M3 10.5h14' }],
+      ],
+      rocket: [
+        ['path', { d: 'M10 3c2.6 1.1 4 3.5 4 6.5 0 1.2-.4 2.3-1 3.2l-3 3.3-3-3.3c-.6-.9-1-2-1-3.2C6 6.5 7.4 4.1 10 3z' }],
+        ['circle', { cx: 10, cy: 8, r: 1.2 }],
+        ['path', { d: 'M7.5 13.5l-1.5 2.7M12.5 13.5l1.5 2.7' }],
+      ],
+      flask: [
+        ['path', { d: 'M8 3.5h4' }],
+        ['path', { d: 'M9 3.5v5.2L5.5 15a1.5 1.5 0 0 0 1.3 2h6.4a1.5 1.5 0 0 0 1.3-2L11 8.7V3.5' }],
+        ['path', { d: 'M7.2 13h5.6' }],
+      ],
+      wrench: [
+        ['path', { d: 'M14.5 4.5a3.5 3.5 0 0 0-4.3 4.3L5 14l1 1 5.2-5.2a3.5 3.5 0 0 0 4.3-4.3l-2 2-1.5-1.5 2-2z' }],
+      ],
+      bug: [
+        ['rect', { x: 7, y: 7.5, width: 6, height: 9, rx: 3 }],
+        ['path', { d: 'M7.5 10.5H4.5M7.5 13.5H4.5M12.5 10.5h3M12.5 13.5h3' }],
+        ['path', { d: 'M8 7l-.8-1.5M12 7l.8-1.5' }],
+      ],
+      database: [
+        ['ellipse', { cx: 10, cy: 5.5, rx: 5.5, ry: 2 }],
+        ['path', { d: 'M4.5 5.5v9c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2v-9' }],
+        ['path', { d: 'M4.5 10c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2' }],
+      ],
+      cloud: [
+        ['path', { d: 'M6.8 15.5h6.4a3.4 3.4 0 0 0 .6-6.75A4.4 4.4 0 0 0 5.6 7.7a3.9 3.9 0 0 0 1.2 7.8z' }],
+      ],
+      server: [
+        ['rect', { x: 3.5, y: 4.5, width: 13, height: 4.5, rx: 1.2 }],
+        ['rect', { x: 3.5, y: 11, width: 13, height: 4.5, rx: 1.2 }],
+        ['path', { d: 'M6.3 6.75h.01M6.3 13.25h.01' }],
+      ],
+      globe: [
+        ['circle', { cx: 10, cy: 10, r: 6.5 }],
+        ['ellipse', { cx: 10, cy: 10, rx: 3, ry: 6.5 }],
+        ['path', { d: 'M3.5 10h13' }],
+      ],
+      chat: [
+        ['path', { d: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H5.5A1.5 1.5 0 0 1 4 11.5z' }],
+      ],
+      mail: [
+        ['rect', { x: 3, y: 5, width: 14, height: 10, rx: 1.5 }],
+        ['path', { d: 'M3.8 6l6.2 4.8L16.2 6' }],
+      ],
+      calendar: [
+        ['rect', { x: 3.5, y: 5, width: 13, height: 11, rx: 1.5 }],
+        ['path', { d: 'M3.5 8.5h13M7 3.5v3M13 3.5v3' }],
+      ],
+      clock: [
+        ['circle', { cx: 10, cy: 10, r: 6.5 }],
+        ['path', { d: 'M10 6.5V10l2.5 1.5' }],
+      ],
+      star: [
+        ['path', { d: 'M10 3.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z' }],
+      ],
+      heart: [
+        ['path', { d: 'M10 16s-6-3.6-6-7.6A3.4 3.4 0 0 1 10 6.2a3.4 3.4 0 0 1 6 2.2c0 4-6 7.6-6 7.6z' }],
+      ],
+      bookmark: [
+        ['path', { d: 'M6 3.5h8v13l-4-2.5-4 2.5z' }],
+      ],
+      tag: [
+        ['path', { d: 'M3.5 9V4.5H8l8 8-3.5 3.5z' }],
+        ['circle', { cx: 6.5, cy: 7.5, r: 0.9, fill: 'currentColor', stroke: 'none' }],
+      ],
+      lightbulb: [
+        ['path', { d: 'M7.5 14.5h5M8 17h4' }],
+        ['path', { d: 'M8.5 14.5c0-1.5-.8-2.3-1.6-3.3a4.6 4.6 0 1 1 6.2 0c-.8 1-1.6 1.8-1.6 3.3' }],
+      ],
+      target: [
+        ['circle', { cx: 10, cy: 10, r: 6.5 }],
+        ['circle', { cx: 10, cy: 10, r: 3.5 }],
+        ['circle', { cx: 10, cy: 10, r: 1.1, fill: 'currentColor', stroke: 'none' }],
+      ],
+      palette: [
+        ['path', { d: 'M10 3.5a6.5 6.5 0 1 0 0 13c1 0 1.5-.8 1.5-1.5 0-1.5 1-1.5 2-1.5h1a2 2 0 0 0 2-2c0-4.4-3-8-6.5-8z' }],
+        ['circle', { cx: 6.8, cy: 8.5, r: 0.8, fill: 'currentColor', stroke: 'none' }],
+        ['circle', { cx: 9.8, cy: 6.6, r: 0.8, fill: 'currentColor', stroke: 'none' }],
+        ['circle', { cx: 13, cy: 8, r: 0.8, fill: 'currentColor', stroke: 'none' }],
+      ],
+      camera: [
+        ['rect', { x: 3, y: 6.5, width: 14, height: 10, rx: 2 }],
+        ['path', { d: 'M7 6.5 8 4.5h4l1 2' }],
+        ['circle', { cx: 10, cy: 11.5, r: 3 }],
+      ],
+      music: [
+        ['path', { d: 'M8 15V5.5l8-1.5v9' }],
+        ['circle', { cx: 5.8, cy: 15, r: 2.2 }],
+        ['circle', { cx: 13.8, cy: 13, r: 2.2 }],
+      ],
+      gamepad: [
+        ['rect', { x: 2.5, y: 6.5, width: 15, height: 8.5, rx: 3 }],
+        ['path', { d: 'M6.5 9.5v3M5 11h3' }],
+        ['circle', { cx: 13.3, cy: 10.2, r: 0.7, fill: 'currentColor', stroke: 'none' }],
+        ['circle', { cx: 15.1, cy: 12, r: 0.7, fill: 'currentColor', stroke: 'none' }],
+      ],
+      plane: [
+        ['path', { d: 'M10 3.5c.8 0 1.3.7 1.3 1.5v3.7l5.2 2.8v1.5l-5.2-1.3v2.8l1.7 1.2v1.2L10 16.4l-3 1.5v-1.2l1.7-1.2v-2.8l-5.2 1.3v-1.5l5.2-2.8V5c0-.8.5-1.5 1.3-1.5z' }],
+      ],
+      graduation: [
+        ['path', { d: 'M2.5 8 10 4.5 17.5 8 10 11.5z' }],
+        ['path', { d: 'M6 10v3.5c0 1.4 1.8 2.5 4 2.5s4-1.1 4-2.5V10' }],
+        ['path', { d: 'M17.5 8v4.5' }],
+      ],
+      shield: [
+        ['path', { d: 'M10 3.5 4.5 5.5v4.7c0 3 2.2 5.3 5.5 6.3 3.3-1 5.5-3.3 5.5-6.3V5.5z' }],
+      ],
+      zap: [
+        ['path', { d: 'M11 3 5.5 11H10l-1 6 5.5-8H10z' }],
+      ],
+      layers: [
+        ['path', { d: 'M10 3.5 3.5 7 10 10.5 16.5 7z' }],
+        ['path', { d: 'M3.5 10.5 10 14l6.5-3.5' }],
+        ['path', { d: 'M3.5 13.5 10 17l6.5-3.5' }],
+      ],
+      git: [
+        ['circle', { cx: 6, cy: 5.5, r: 1.8 }],
+        ['circle', { cx: 6, cy: 14.5, r: 1.8 }],
+        ['circle', { cx: 14, cy: 8, r: 1.8 }],
+        ['path', { d: 'M6 7.3v5.4M14 9.8c0 2.4-2.2 3.2-6 3.2' }],
+      ],
+      file: [
+        ['path', { d: 'M5.5 3.5h5l4 4v9h-9z' }],
+        ['path', { d: 'M10.5 3.5v4h4M7.5 11h5M7.5 13.5h3.5' }],
+      ],
+      box: [
+        ['path', { d: 'M3.5 6.5 10 3l6.5 3.5v7L10 17l-6.5-3.5z' }],
+        ['path', { d: 'M3.5 6.5 10 10l6.5-3.5M10 10v7' }],
+      ],
+      sliders: [
+        ['path', { d: 'M4 7h6M14 7h2M4 13h2M10 13h6' }],
+        ['circle', { cx: 12, cy: 7, r: 1.5 }],
+        ['circle', { cx: 8, cy: 13, r: 1.5 }],
+      ],
+    }
+
+    const TAB_ICON_IDS = Object.keys(ICON_SHAPES).filter(id => id !== 'folder' && id !== 'sliders')
+    const TAB_ICON_SET = new Set(TAB_ICON_IDS)
+    const ICON_LABELS = {
+      house: t => t('icon.house'),
+      code: t => t('icon.code'),
+      terminal: t => t('icon.terminal'),
+      book: t => t('icon.book'),
+      briefcase: t => t('icon.briefcase'),
+      rocket: t => t('icon.rocket'),
+      flask: t => t('icon.flask'),
+      wrench: t => t('icon.wrench'),
+      bug: t => t('icon.bug'),
+      database: t => t('icon.database'),
+      cloud: t => t('icon.cloud'),
+      server: t => t('icon.server'),
+      globe: t => t('icon.globe'),
+      chat: t => t('icon.chat'),
+      mail: t => t('icon.mail'),
+      calendar: t => t('icon.calendar'),
+      clock: t => t('icon.clock'),
+      star: t => t('icon.star'),
+      heart: t => t('icon.heart'),
+      bookmark: t => t('icon.bookmark'),
+      tag: t => t('icon.tag'),
+      lightbulb: t => t('icon.lightbulb'),
+      target: t => t('icon.target'),
+      palette: t => t('icon.palette'),
+      camera: t => t('icon.camera'),
+      music: t => t('icon.music'),
+      gamepad: t => t('icon.gamepad'),
+      plane: t => t('icon.plane'),
+      graduation: t => t('icon.graduation'),
+      shield: t => t('icon.shield'),
+      zap: t => t('icon.zap'),
+      layers: t => t('icon.layers'),
+      git: t => t('icon.git'),
+      file: t => t('icon.file'),
+      box: t => t('icon.box'),
+    }
+
+    function iconLabel(id, t) {
+      const label = ICON_LABELS[id]
+      return label === undefined ? t('icon.default') : label(t)
+    }
+
+    function TabIcon({ name, size = 16 }) {
+      const shapes = ICON_SHAPES[name] ?? ICON_SHAPES.folder
+      return h('svg', iconProps(size), shapes.map(([tag, attrs], index) => h(tag, { key: index, ...attrs })))
+    }
+
+    /**
+     * Image for a custom tab icon. A failed or unusable source shows the
+     * built-in fallback instead, so the tab always has a recognizable glyph.
+     */
+    function CustomIconImage({ value, size = 16, className = 'dswt-tabCustomIcon', fallback, onError, onLoad }) {
+      const src = customIconImageUrl(value)
+      // Track the source that failed rather than a boolean. A new source must
+      // get its own attempt even before an effect can reset state.
+      const [failedSource, setFailedSource] = useState(null)
+      if (src !== undefined && failedSource !== src) {
+        return h('img', {
+          className,
+          src,
+          alt: '',
+          width: size,
+          height: size,
+          draggable: false,
+          decoding: 'async',
+          referrerPolicy: 'no-referrer',
+          onLoad: onLoad === undefined ? undefined : () => { onLoad() },
+          onError: () => {
+            setFailedSource(src)
+            if (onError !== undefined) onError()
+          },
+        })
+      }
+      return fallback === undefined ? null : fallback
+    }
+
+    /**
+     * Leading glyph for a workspace tab. Built-in icons keep their stroke
+     * artwork; a custom disk path or http(s) URL renders as an img.
+     */
+    function TabGlyph({ workspace, prefs, fallbackName, size = 16 }) {
+      const fallback = h(TabIcon, { name: fallbackName ?? tabIconName(workspace, prefs), size })
+      if (typeof prefs?.customIcon !== 'string') return fallback
+      return h(CustomIconImage, {
+        value: prefs.customIcon,
+        size,
+        className: 'dswt-tabCustomIcon',
+        fallback,
+      })
+    }
+
+    const DEEPSEEK_LOGO_PATH = [
+      "M22.9168 1.43018C22.6713 1.31018 22.5658 1.53918 22.4223 1.65519C22.3733 1.69269 22.3318 1.74169 22.2903 1.78669C21.9317 2.1697 21.5127 2.42121 20.9657 2.39121C20.1657 2.34621 19.4827 2.59771 18.8787 3.20973C18.7502 2.45521 18.3236 2.0047 17.6746 1.71569C17.3351 1.56568 16.9916 1.41518 16.7536 1.08867C16.5876 0.856163 16.5421 0.597155 16.4591 0.341647C16.406",
+      "1 0.187643 16.3536 0.0301382 16.1761 0.00363739C15.9836 -0.0263635 15.9081 0.135141 15.8326 0.270145C15.5306 0.822162 15.4136 1.43018 15.4251 2.0462C15.4516 3.43174 16.0366 4.53527 17.1991 5.3203C17.3311 5.4103 17.3651 5.5003 17.3236 5.63181C17.2441 5.90231 17.1501 6.16482 17.0671 6.43533C17.0141 6.60784 16.9351 6.64584 16.7501 6.57033C16.1121 6.30383 15.561",
+      "1 5.90931 15.074 5.4328C14.2475 4.63328 13.5 3.75075 12.568 3.05973C12.349 2.89822 12.13 2.74822 11.9034 2.60522C10.9524 1.68169 12.028 0.923165 12.277 0.833162C12.5375 0.739159 12.3675 0.41615 11.5259 0.42015C10.6844 0.42365 9.91439 0.705658 8.93286 1.08117C8.78935 1.13767 8.63835 1.17867 8.48384 1.21267C7.59332 1.04367 6.66829 1.00617 5.70226 1.11517C3.883",
+      "21 1.31768 2.43016 2.1777 1.36213 3.64575C0.0790928 5.4103 -0.222916 7.41536 0.146595 9.50642C0.535106 11.7105 1.66014 13.535 3.38869 14.9616C5.18125 16.4406 7.24581 17.1657 9.60138 17.0266C11.0319 16.9441 12.6245 16.7526 14.421 15.2321C14.874 15.4576 15.3496 15.5476 16.1381 15.6151C16.7456 15.6716 17.3306 15.5851 17.7836 15.4911C18.4931 15.3411 18.4441 14.6",
+      "841 18.1876 14.5636C16.1081 13.595 16.5646 13.9891 16.1496 13.67C17.2061 12.42 18.8202 10.1979 19.3182 7.17235C19.3672 6.83834 19.4297 6.36783 19.4222 6.09732C19.4182 5.93231 19.4562 5.86831 19.6447 5.84931C20.1657 5.78931 20.6712 5.64681 21.1357 5.3913C22.4833 4.65528 23.0268 3.44624 23.1548 1.9972C23.1738 1.77569 23.1508 1.54668 22.9168 1.43018ZM11.1749 14",
+      ".4736C9.15936 12.889 8.18184 12.3675 7.77832 12.39C7.40081 12.4125 7.46881 12.8445 7.55182 13.126C7.63882 13.404 7.75182 13.5955 7.91033 13.8396C8.01983 14.0011 8.09533 14.2411 7.80083 14.4216C7.15181 14.8231 6.02327 14.2866 5.97027 14.2601C4.65673 13.4865 3.5587 12.4655 2.78467 11.069C2.03715 9.72493 1.60314 8.28289 1.53164 6.74384C1.51264 6.37233 1.62214 6",
+      ".24082 1.99215 6.17332C2.47916 6.08332 2.98118 6.06432 3.46769 6.13582C5.52476 6.43633 7.27581 7.35586 8.74385 8.8129C9.58188 9.64243 10.2159 10.634 10.8689 11.6025C11.5634 12.631 12.3105 13.611 13.262 14.4146C13.598 14.6961 13.866 14.9101 14.1225 15.0681C13.349 15.1546 12.058 15.1731 11.1749 14.4746L11.1749 14.4736ZM12.141 8.25988C12.141 8.09488 12.273 7.96",
+      "338 12.439 7.96338C12.4765 7.96338 12.5105 7.97088 12.541 7.98188C12.5825 7.99688 12.6205 8.01938 12.6505 8.05338C12.7035 8.10588 12.7335 8.18088 12.7335 8.25988C12.7335 8.42489 12.6015 8.55639 12.4355 8.55639C12.2695 8.55639 12.141 8.42489 12.141 8.25988ZM15.1415 9.79893C14.949 9.87793 14.7565 9.94544 14.5715 9.95294C14.2845 9.96794 13.9715 9.85143 13.8015 ",
+      "9.70893C13.5375 9.48742 13.3485 9.36342 13.2695 8.97691C13.2355 8.8119 13.2545 8.55639 13.2845 8.40989C13.3525 8.09438 13.277 7.89187 13.0545 7.70787C12.8735 7.55786 12.643 7.51636 12.39 7.51636C12.2955 7.51636 12.209 7.47486 12.1445 7.44136C12.039 7.38886 11.9519 7.25735 12.035 7.09585C12.0615 7.04335 12.19 6.91584 12.22 6.89334C12.5635 6.69784 12.9595 6.76",
+      "184 13.326 6.90834C13.6655 7.04735 13.9225 7.30236 14.292 7.66287C14.6695 8.09838 14.7375 8.21838 14.9525 8.54539C15.1225 8.8009 15.277 9.06341 15.3831 9.36392C15.4471 9.55142 15.3641 9.70493 15.1415 9.79893Z",
+    ].join('')
+    const DEEPSEEK_LOGO_WIDTH = 23.16
+    const DEEPSEEK_LOGO_HEIGHT = 17.04
+
+    /** The official DeepSeek fish mark, taken from DSH's own FishLogo artwork. */
+    function DeepSeekIcon({ size = 17 }) {
+      return h('svg', {
+        width: size,
+        height: (size * DEEPSEEK_LOGO_HEIGHT) / DEEPSEEK_LOGO_WIDTH,
+        viewBox: `0 0 ${DEEPSEEK_LOGO_WIDTH} ${DEEPSEEK_LOGO_HEIGHT}`,
+        fill: 'none',
+        'aria-hidden': true,
+        focusable: 'false',
+        className: 'dswt-deepseekMark',
+      }, h('path', { d: DEEPSEEK_LOGO_PATH, fill: 'currentColor' }))
+    }
+
+    /** Official DSH pin glyph, taken from the product icon artwork (viewBox 0 0 16 16). */
+    function PinIcon({ size = 10 }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 16 16',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1,
+        strokeLinejoin: 'round',
+        'aria-hidden': true,
+        focusable: 'false',
+        className: 'dswt-pinMark',
+      },
+      h('path', { d: 'M9.96976 1.70572L13.1554 3.93629L10.9019 8.12317L11.5158 11.605L10.7192 12.7427L2.52767 7.00693L3.3243 5.86922L6.80612 5.25528L9.96976 1.70572Z', fill: 'currentColor' }),
+      h('path', { d: 'M6.05285 9.47511C6.27284 9.16094 6.70586 9.08458 7.02003 9.30457C7.3342 9.52455 7.41055 9.95757 7.19057 10.2717L3.98587 14.4708L3.21223 13.9291L6.05285 9.47511Z', fill: 'currentColor' }))
     }
 
     function HomeIcon({ size = 16 }) {
@@ -364,6 +1021,79 @@ window.__ModuleLoader__.load({
       return t('timeDays', { n: Math.floor(hours / 24) })
     }
 
+    /**
+     * Aggregate one workspace's visible sessions into the primary tab status.
+     * Precedence: a pending choice (approval, question, plan review) outranks an
+     * answer (unread/failed completion), which outranks work in progress.
+     * Pending kinds keep their stock relative order: plan review > question > approval.
+     */
+    function workspaceTabStatus(workspace, sessions, statuses, archived) {
+      let pending
+      let running = false
+      let unread = false
+      let failed = false
+      for (const sessionId of workspace.sessionIds) {
+        if (archived.has(sessionId)) continue
+        const row = sessions.byId[sessionId]
+        if (row === undefined || row.blank || row.origin === 'subagent' || row.origin === 'side') continue
+        const status = statuses.get(sessionId)
+        if (status === undefined) continue
+        if (status.pendingInteraction !== undefined) {
+          pending = moreUrgentPending(pending, status.pendingInteraction)
+        }
+        if (status.running === true) {
+          running = true
+        }
+        if (status.completionUnread === true) {
+          if (status.completionFailed === true) failed = true
+          else unread = true
+        }
+      }
+      if (pending !== undefined) return pending
+      if (failed || unread) return failed ? 'failed' : 'unread'
+      if (running) return 'running'
+      return 'idle'
+    }
+
+    const PENDING_URGENCY = { approval: 1, question: 2, 'plan-review': 3 }
+
+    function moreUrgentPending(current, candidate) {
+      if (candidate === undefined) return current
+      if (current === undefined) return candidate
+      return (PENDING_URGENCY[candidate] ?? 0) > (PENDING_URGENCY[current] ?? 0) ? candidate : current
+    }
+
+    /** One Session row's primary status: pending choice > answer > running work. */
+    function sessionRowStatus(sessionId, statuses) {
+      const status = statuses.get(sessionId)
+      if (status === undefined) return 'idle'
+      if (status.pendingInteraction !== undefined) return status.pendingInteraction
+      if (status.completionUnread === true) return status.completionFailed === true ? 'failed' : 'unread'
+      if (status.running === true) return 'running'
+      return 'idle'
+    }
+
+    function TabStatusMarker({ kind, t }) {
+      if (kind === 'idle') return null
+      const presentation = {
+        approval: ['warning', t('status.waitingApproval')],
+        question: ['warning', t('status.waitingAnswer')],
+        'plan-review': ['warning', t('status.planReview')],
+        running: ['ongoing', t('status.running')],
+        failed: ['error', t('status.failed')],
+        unread: ['done', t('status.unread')],
+      }[kind]
+      if (presentation === undefined) return null
+      const [state, label] = presentation
+      return h('span', {
+        className: state === 'ongoing' ? 'dswt-statusSpinner' : 'dswt-statusDot',
+        'data-state': state,
+        role: 'img',
+        'aria-label': label,
+        title: label,
+      })
+    }
+
     function SearchField({ value, onChange, placeholder, ariaLabel, inputRef }) {
       return h('div', { className: 'dswt-search' },
         h(SearchIcon, { size: 14 }),
@@ -380,13 +1110,29 @@ window.__ModuleLoader__.load({
 
     function TabBar(props) {
       const {
-        useWorkspaceTabs, useWorkspaces, usePanelInfo, openTab, closeTab, selectHome, t,
+        useWorkspaceTabs, useWorkspaces, useSessions, useSessionStatus, usePanelInfo,
+        openTab, closeTab, selectHome, moveTab, moveTabBy, openTabSettings, useContextMenu, t,
       } = props
       const state = useWorkspaceTabs(snapshot => snapshot)
-      const workspaces = useWorkspaces(snapshot => snapshot.items)
+      const workspaceSnapshot = useWorkspaces(snapshot => snapshot)
+      const workspaces = workspaceSnapshot.items
+      const archived = useMemo(
+        () => new Set(workspaceSnapshot.archivedSessionIds),
+        [workspaceSnapshot.archivedSessionIds],
+      )
+      const sessions = useSessions(snapshot => snapshot)
+      const statuses = useSessionStatus(snapshot => snapshot)
       const panelId = usePanelInfo(info => info.activePanelId)
       const activeTab = panelId === HOME_PANEL_ID ? 'home' : (state.activeTab ?? 'home')
       const openTabs = state.openTabs.filter(id => workspaces.some(workspace => workspace.workspaceId === id))
+      const [dragId, setDragId] = useState(null)
+      const [drop, setDrop] = useState(null)
+      const contextMenu = typeof useContextMenu === 'function' ? useContextMenu() : undefined
+      const clearDrag = useCallback(() => {
+        setDragId(null)
+        setDrop(null)
+      }, [])
+      const isPinned = id => state.tabPrefs[id]?.pinned === true
 
       const moveFocus = (event, id) => {
         const list = event.currentTarget.closest('.dswt-tabs')
@@ -405,6 +1151,17 @@ window.__ModuleLoader__.load({
       }
 
       const onTabKeyDown = (event, id) => {
+        if (id !== 'home' && event.shiftKey && (event.ctrlKey || event.metaKey)
+          && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+          event.preventDefault()
+          moveTabBy(id, event.key === 'ArrowRight' ? 1 : -1)
+          return
+        }
+        if (event.key === 'F2' && id !== 'home') {
+          event.preventDefault()
+          openTabSettings(id)
+          return
+        }
         if (event.key === 'ArrowRight' || event.key === 'ArrowLeft' || event.key === 'Home' || event.key === 'End') {
           moveFocus(event, id)
           return
@@ -415,42 +1172,349 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const onDragStart = (event, id) => {
+        setDragId(id)
+        setDrop(null)
+        try {
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('text/plain', id)
+        } catch (_error) {
+          // Some embedded webviews do not expose a writable DataTransfer.
+        }
+      }
+
+      const onDragOverTab = (event, id) => {
+        if (dragId === null || dragId === id || id === 'home') return
+        if (isPinned(dragId) !== isPinned(id)) return
+        event.preventDefault()
+        if (event.dataTransfer !== undefined && event.dataTransfer !== null) event.dataTransfer.dropEffect = 'move'
+        const rect = event.currentTarget.getBoundingClientRect()
+        const position = event.clientX < rect.left + rect.width / 2 ? 'before' : 'after'
+        setDrop(current => (current !== null && current.id === id && current.position === position
+          ? current : { id, position }))
+      }
+
+      const onDragLeaveTab = (event, id) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return
+        setDrop(current => (current !== null && current.id === id ? null : current))
+      }
+
+      const onDropTab = (event, id) => {
+        event.preventDefault()
+        if (dragId !== null && dragId !== id && isPinned(dragId) === isPinned(id)) {
+          const rect = event.currentTarget.getBoundingClientRect()
+          const position = event.clientX < rect.left + rect.width / 2 ? 'before' : 'after'
+          moveTab(dragId, id, position)
+        }
+        clearDrag()
+      }
+
+      const decorateTab = (id, tabProps) => contextMenu === undefined
+        ? tabProps
+        : contextMenu.getTriggerProps({ kind: 'workspaceTab', value: { workspaceId: id } }, tabProps)
+
       const homeActive = activeTab === 'home'
-      return h('div', { className: 'dswt-tabs', role: 'tablist', 'aria-label': t('tabsLabel') },
-        h('div', { className: 'dswt-tabWrap' },
+      return h('div', { className: 'dswt-tabBar' },
+        h('div', { className: 'dswt-tabs', role: 'tablist', 'aria-label': t('tabsLabel') },
+        h('div', { className: cx('dswt-tabWrap', homeActive && 'dswt-tabWrapActive') },
           h('button', {
-            type: 'button', role: 'tab', className: cx('dswt-tab', homeActive && 'dswt-tabActive'),
-            'aria-selected': homeActive, tabIndex: homeActive ? 0 : -1,
-            title: t('home'), onClick: () => { selectHome() }, onKeyDown: event => { onTabKeyDown(event, 'home') },
-          }, h(HomeIcon, { size: 14 }), h('span', { className: 'dswt-tabTitle' }, t('home')))),
+            type: 'button', role: 'tab', className: cx('dswt-tab', 'dswt-tabCompact', homeActive && 'dswt-tabActive'),
+            'aria-selected': homeActive, 'aria-label': t('home'), title: t('home'), 'data-tab-id': 'home',
+            tabIndex: homeActive ? 0 : -1,
+            onClick: () => { selectHome() }, onKeyDown: event => { onTabKeyDown(event, 'home') },
+          }, h(DeepSeekIcon, { size: 17 }))),
         openTabs.map((id) => {
           const workspace = workspaces.find(item => item.workspaceId === id)
           if (workspace === undefined) return null
           const title = workspaceTitle(workspace, t)
           const active = activeTab === id
-          return h('div', { key: id, className: cx('dswt-tabWrap', active && 'dswt-tabWrapActive') },
-            h('button', {
-              type: 'button', role: 'tab', className: cx('dswt-tab', active && 'dswt-tabActive'),
-              'aria-selected': active, tabIndex: active ? 0 : -1, title,
+          const statusKind = workspaceTabStatus(workspace, sessions, statuses, archived)
+          const prefs = state.tabPrefs[id] ?? {}
+          const pinned = prefs.pinned === true
+          const showLabel = !pinned || prefs.showLabel === true
+          const compact = !showLabel
+          const showPinBadge = pinned && showLabel
+          const accessibleTitle = pinned ? t('tabPinnedTitle', { name: title }) : title
+          const tabProps = decorateTab(id, {
+              type: 'button', role: 'tab',
+              className: cx('dswt-tab', active && 'dswt-tabActive', compact && 'dswt-tabCompact'),
+              'aria-selected': active,
+              'aria-label': compact ? accessibleTitle : undefined,
+              tabIndex: active ? 0 : -1, title: accessibleTitle,
+              'data-tab-id': id,
+              'data-pinned': pinned ? 'true' : undefined,
               onClick: () => { openTab(id) },
               onKeyDown: event => { onTabKeyDown(event, id) },
               onAuxClick: (event) => { if (event.button === 1) { event.preventDefault(); closeTab(id) } },
-            }, h('span', { className: 'dswt-tabTitle' }, title)),
-            h('button', {
+          })
+          return h('div', {
+            key: id,
+            className: cx(
+              'dswt-tabWrap',
+              active && 'dswt-tabWrapActive',
+              dragId === id && 'dswt-tabWrapDragging',
+              drop !== null && drop.id === id && (drop.position === 'before' ? 'dswt-tabWrapDropBefore' : 'dswt-tabWrapDropAfter'),
+            ),
+            draggable: true,
+            onDragStart: event => { onDragStart(event, id) },
+            onDragOver: event => { onDragOverTab(event, id) },
+            onDragLeave: event => { onDragLeaveTab(event, id) },
+            onDrop: event => { onDropTab(event, id) },
+            onDragEnd: clearDrag,
+          },
+            h('button', tabProps,
+              h('span', { className: 'dswt-tabIconWrap' },
+                h(TabGlyph, { workspace, prefs, fallbackName: tabIconName(workspace, prefs), size: 16 }),
+                showPinBadge && h('span', {
+                  className: 'dswt-tabPinBadge', role: 'img', 'aria-label': t('tabPinBadge'), title: t('tabPinBadge'),
+                }, h(PinIcon, { size: 8 })),
+                statusKind !== 'idle' && h('span', { className: 'dswt-tabStatusBadge' },
+                  h(TabStatusMarker, { kind: statusKind, t }))),
+              showLabel && h('span', { className: 'dswt-tabTitle' }, title)),
+            !pinned && h('button', {
               type: 'button', className: 'dswt-tabClose', 'aria-label': t('closeTab', { name: title }), title: t('closeTab', { name: title }),
               tabIndex: 0,
               onClick: (event) => { event.stopPropagation(); closeTab(id) },
             }, h(CloseIcon, { size: 12 })))
-        }))
+        })),
+        activeTab !== 'home' && h('button', {
+          type: 'button', className: 'dswt-tabTools', 'aria-label': t('tabSettings.open'), title: t('tabSettings.open'),
+          onClick: () => { openTabSettings(activeTab) },
+        }, h(TabIcon, { name: 'sliders', size: 16 })))
     }
 
     function HeaderTabBar(props) {
       return h('div', { className: 'dswt-tabs-header' }, h(TabBar, props))
     }
 
+    function useTabDialogLayer(dialogRef, onClose) {
+      useEffect(() => {
+        const dialog = dialogRef.current
+        if (dialog === null || typeof document === 'undefined') return undefined
+        const previous = document.activeElement
+        const focusable = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]'
+        const initial = dialog.querySelector('[data-tab-dialog-autofocus]') ?? dialog.querySelector(focusable) ?? dialog
+        if (!dialog.contains(document.activeElement)) initial.focus({ preventScroll: true })
+        const onKeyDown = (event) => {
+          if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+          if (event.key === 'Escape' && !event.shiftKey) {
+            event.preventDefault()
+            onClose()
+            return
+          }
+          if (event.key !== 'Tab') return
+          const items = Array.from(dialog.querySelectorAll(focusable)).filter(item => !item.closest('[inert], [hidden]'))
+          if (items.length === 0) {
+            event.preventDefault()
+            return
+          }
+          const first = items[0]
+          const last = items[items.length - 1]
+          const active = document.activeElement
+          if (active === dialog || !dialog.contains(active)) {
+            event.preventDefault()
+            const target = event.shiftKey ? last : first
+            target.focus()
+          } else if (event.shiftKey && active === first) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && active === last) {
+            event.preventDefault()
+            first.focus()
+          }
+        }
+        document.addEventListener('keydown', onKeyDown)
+        return () => {
+          document.removeEventListener('keydown', onKeyDown)
+          if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
+        }
+      }, [dialogRef, onClose])
+    }
+
+    function TabSettingsDialog(props) {
+      const { workspace, prefs, t, onClose, setTabIcon, setTabCustomIcon, setTabPinned, setTabShowLabel } = props
+      const dialogRef = useRef(null)
+      useTabDialogLayer(dialogRef, onClose)
+      const title = workspaceTitle(workspace, t)
+      const currentIcon = typeof prefs.icon === 'string' && TAB_ICON_SET.has(prefs.icon) ? prefs.icon : null
+      const currentCustomIcon = typeof prefs.customIcon === 'string' ? prefs.customIcon : null
+      const pinned = prefs.pinned === true
+      const showLabel = prefs.showLabel === true
+      const previewIcon = tabIconName(workspace, prefs)
+      const [customDraft, setCustomDraft] = useState(() => currentCustomIcon ?? '')
+      const [customInvalid, setCustomInvalid] = useState(false)
+      const [customLoad, setCustomLoad] = useState({ value: null, failed: false })
+      const [customLoaded, setCustomLoaded] = useState(null)
+      useEffect(() => {
+        setCustomDraft(currentCustomIcon ?? '')
+        setCustomInvalid(false)
+        setCustomLoad({ value: null, failed: false })
+        setCustomLoaded(null)
+      }, [currentCustomIcon])
+      // A load failure belongs to the image that actually failed, not to a
+      // later source that replaced it.
+      const customLoadFailed = currentCustomIcon !== null && customLoad.value === currentCustomIcon && customLoad.failed
+      const markCustomLoadFailed = value => {
+        setCustomLoad(previous => (previous.value === value && previous.failed ? previous : { value, failed: true }))
+      }
+      const applyCustomIcon = () => {
+        const value = customDraft.trim()
+        if (value === '') {
+          setTabCustomIcon(workspace.workspaceId, undefined)
+          setCustomInvalid(false)
+          setCustomLoad({ value: null, failed: false })
+          return
+        }
+        if (normalizeCustomIcon(value) === undefined) {
+          setCustomInvalid(true)
+          return
+        }
+        if (setTabCustomIcon(workspace.workspaceId, value) === false) {
+          setCustomInvalid(true)
+          return
+        }
+        setCustomInvalid(false)
+        setCustomLoad({ value: null, failed: false })
+      }
+      const titleId = 'dswt-tab-settings-title'
+      return h('div', { className: 'dswt-dialogRoot' },
+        h('div', { className: 'dswt-dialogMask', 'aria-hidden': 'true', onClick: onClose }),
+        h('div', {
+          ref: dialogRef, className: 'dswt-dialog', role: 'dialog', 'aria-modal': 'true',
+          'aria-labelledby': titleId, tabIndex: -1,
+        },
+        h('div', { className: 'dswt-dialogHeader' },
+          h('h2', { id: titleId, className: 'dswt-dialogTitle' }, t('tabSettings.title')),
+          h('button', {
+            type: 'button', className: 'dswt-dialogClose', 'aria-label': t('close'), title: t('close'),
+            onClick: onClose,
+          }, h(CloseIcon, { size: 14 }))),
+        h('div', { className: 'dswt-dialogBody' },
+          h('div', { className: 'dswt-dialogSubject' },
+            h('span', { className: 'dswt-dialogSubjectIcon' },
+              currentCustomIcon !== null
+                ? h(CustomIconImage, {
+                  value: currentCustomIcon, size: 20, className: 'dswt-previewCustomIcon',
+                  fallback: h(TabIcon, { name: previewIcon, size: 20 }),
+                  onError: () => { markCustomLoadFailed(currentCustomIcon) },
+                })
+                : h(TabIcon, { name: previewIcon, size: 20 })),
+            h('span', { className: 'dswt-dialogSubjectText' },
+              h('span', { className: 'dswt-dialogSubjectTitle' }, title),
+              h('span', { className: 'dswt-dialogSubjectPath' }, workspace.path))),
+          h('div', { className: 'dswt-dialogSection' },
+            h('div', { className: 'dswt-dialogLabel' }, t('tabSettings.icon')),
+            h('div', { className: 'dswt-iconGrid', role: 'group', 'aria-label': t('tabSettings.icon') },
+              h('button', {
+                type: 'button',
+                className: cx('dswt-iconChoice', currentIcon === null && currentCustomIcon === null && 'dswt-iconChoiceActive'),
+                'aria-pressed': currentIcon === null && currentCustomIcon === null,
+                'aria-label': t('icon.default'), title: t('icon.default'),
+                onClick: () => { setTabIcon(workspace.workspaceId, undefined) },
+              }, h(TabIcon, { name: defaultTabIcon(workspace), size: 18 })),
+              TAB_ICON_IDS.map(iconId => h('button', {
+                key: iconId, type: 'button',
+                className: cx('dswt-iconChoice', currentIcon === iconId && 'dswt-iconChoiceActive'),
+                'aria-pressed': currentIcon === iconId,
+                'aria-label': iconLabel(iconId, t), title: iconLabel(iconId, t),
+                onClick: () => { setTabIcon(workspace.workspaceId, iconId) },
+              }, h(TabIcon, { name: iconId, size: 18 }))))),
+          h('div', { className: 'dswt-dialogSection' },
+            h('div', { className: 'dswt-dialogLabel' }, t('tabSettings.customIcon')),
+            currentCustomIcon !== null && h('div', { className: 'dswt-customIconPreview' },
+              h('span', { className: 'dswt-customIconPreviewGlyph' },
+                h(CustomIconImage, {
+                  value: currentCustomIcon, size: 24, className: 'dswt-previewCustomIcon dswt-previewCustomIconLarge',
+                  fallback: h(TabIcon, { name: previewIcon, size: 24 }),
+                  onError: () => { markCustomLoadFailed(currentCustomIcon) },
+                  onLoad: () => { setCustomLoaded(currentCustomIcon) },
+                })),
+              h('span', { className: 'dswt-customIconPreviewText' }, currentCustomIcon)),
+            h('div', { className: 'dswt-customIconForm' },
+              h('input', {
+                className: 'dswt-customIconInput',
+                type: 'text',
+                value: customDraft,
+                placeholder: t('tabSettings.customIconPlaceholder'),
+                'aria-label': t('tabSettings.customIcon'),
+                'aria-invalid': customInvalid,
+                spellCheck: false,
+                autoComplete: 'off',
+                onChange: event => {
+                  setCustomDraft(event.target.value)
+                  if (customInvalid) setCustomInvalid(false)
+                },
+                onKeyDown: event => {
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  applyCustomIcon()
+                },
+              }),
+              h('button', {
+                type: 'button', className: 'dswt-primaryButton', onClick: applyCustomIcon,
+                title: t('tabSettings.applyCustomIcon'),
+              }, t('tabSettings.applyCustomIcon'))),
+            h('div', { className: 'dswt-dialogLabel' }, t('tabSettings.customIconHint')),
+            customInvalid && h('div', { className: 'dswt-settingsError', role: 'alert' }, t('tabSettings.customIconInvalid')),
+            customLoadFailed && h('div', { className: 'dswt-settingsError', role: 'alert' }, t('tabSettings.customIconLoadFailed')),
+            !customInvalid && currentCustomIcon !== null && customLoaded !== currentCustomIcon && !customLoadFailed
+              && h('div', { className: 'dswt-customIconCurrent' }, t('tabSettings.customIconLoading')),
+            !customInvalid && !customLoadFailed && currentCustomIcon !== null
+              && h('div', { className: 'dswt-customIconCurrent', role: 'status' },
+                h('span', { className: 'dswt-customIconCurrentLabel' }, t('tabSettings.customIconCurrent')),
+                ' ',
+                currentCustomIcon)),
+          h('div', { className: 'dswt-dialogRows' },
+            h('div', { className: 'dswt-dialogRow' },
+              h('div', { className: 'dswt-dialogRowText' },
+                h('div', { className: 'dswt-dialogRowTitle' }, t('tabSettings.pin')),
+                h('div', { className: 'dswt-dialogRowDescription' }, t('tabSettings.pinDescription'))),
+              h('button', {
+                type: 'button', role: 'switch', 'aria-checked': pinned, 'aria-label': t('tabSettings.pin'),
+                className: 'dswt-switch', onClick: () => { setTabPinned(workspace.workspaceId, !pinned) },
+              }, h('span', { className: 'dswt-switchKnob' }))),
+            pinned && h('div', { className: 'dswt-dialogRow' },
+              h('div', { className: 'dswt-dialogRowText' },
+                h('div', { className: 'dswt-dialogRowTitle' }, t('tabSettings.showTitle')),
+                h('div', { className: 'dswt-dialogRowDescription' }, t('tabSettings.showTitleDescription'))),
+              h('button', {
+                type: 'button', role: 'switch', 'aria-checked': showLabel, 'aria-label': t('tabSettings.showTitle'),
+                className: 'dswt-switch', onClick: () => { setTabShowLabel(workspace.workspaceId, !showLabel) },
+              }, h('span', { className: 'dswt-switchKnob' }))))),
+        h('div', { className: 'dswt-dialogFooter' },
+          h('button', {
+            type: 'button', className: 'dswt-primaryButton', 'data-tab-dialog-autofocus': 'true', onClick: onClose,
+          }, t('tabSettings.done')))))
+    }
+
+    function TabDialogHost(props) {
+      const {
+        useTabDialog, useWorkspaceTabs, useWorkspaces, closeTabSettings, setTabIcon, setTabCustomIcon, setTabPinned, setTabShowLabel, t,
+      } = props
+      const target = useTabDialog(snapshot => snapshot)
+      const state = useWorkspaceTabs(snapshot => snapshot)
+      const workspaceSnapshot = useWorkspaces(snapshot => snapshot)
+      const workspaceId = target === null || target === undefined ? null : target.workspaceId
+      const workspace = workspaceId === null
+        ? undefined
+        : workspaceSnapshot.items.find(item => item.workspaceId === workspaceId)
+      if (workspace === undefined) return null
+      return h(TabSettingsDialog, {
+        key: workspaceId,
+        workspace,
+        prefs: state.tabPrefs[workspaceId] ?? {},
+        t,
+        onClose: closeTabSettings,
+        setTabIcon,
+        setTabCustomIcon,
+        setTabPinned,
+        setTabShowLabel,
+      })
+    }
+
     function SessionRow(props) {
       const {
-        row, archived, current, t, openSession, useSessionAccess, unarchiveSession,
+        row, archived, current, statusKind, t, openSession, useSessionAccess, unarchiveSession,
         onArchivedClick, onRestoreFailed,
       } = props
       const canRestore = useSessionAccess(row.id, 'workspace/unarchiveSession')
@@ -474,6 +1538,7 @@ window.__ModuleLoader__.load({
           open()
         },
       },
+      !archived && !row.blank && h(TabStatusMarker, { kind: statusKind, t }),
       h('span', { className: 'dswt-rowTitle' }, title),
       !row.blank && h('span', { className: 'dswt-rowTime' }, relativeTimeLabel(row.updatedAt, t)),
       archived && canRestore && h('button', {
@@ -539,9 +1604,10 @@ window.__ModuleLoader__.load({
     function WorkspaceSidebarContent(props) {
       const {
         workspace, sessions, snapshot, query, setQuery, inputRef, showArchived, setShowArchived,
-        current, t, openSession, unarchiveSession, useSessionAccess, selectHome, setNotice,
+        current, t, openSession, unarchiveSession, useSessionAccess, useSessionStatus, selectHome, setNotice,
         bindScrollerRef,
       } = props
+      const statuses = useSessionStatus(snapshot => snapshot)
       const archived = useMemo(() => new Set(snapshot.archivedSessionIds), [snapshot.archivedSessionIds])
       const pinnedIndex = useMemo(() => {
         const map = new Map()
@@ -600,6 +1666,7 @@ window.__ModuleLoader__.load({
                 row,
                 archived: archived.has(row.id),
                 current: row.id === current,
+                statusKind: sessionRowStatus(row.id, statuses),
                 t,
                 openSession,
                 useSessionAccess,
@@ -612,7 +1679,7 @@ window.__ModuleLoader__.load({
     function SidebarBrowser(props) {
       const {
         wide, expandSidebar, useWorkspaceTabs, useCompactNewSession,
-        useWorkspaces, useSessions, usePanelInfo, useRemoteAccess, useDirectoryFlow,
+        useWorkspaces, useSessions, useSessionStatus, usePanelInfo, useRemoteAccess, useDirectoryFlow,
         useSectionScroller, renderFactorySlot, t, openTab, selectHome, openSession, startNewSession, addWorkspace, unarchiveSession,
       } = props
       const state = useWorkspaceTabs(snapshot => snapshot)
@@ -723,7 +1790,7 @@ window.__ModuleLoader__.load({
           : h(WorkspaceSidebarContent, {
             workspace: activeWorkspace, sessions, snapshot, query, setQuery, inputRef,
             showArchived, setShowArchived, current, t, openSession, unarchiveSession,
-            useSessionAccess: props.useSessionAccess, selectHome, setNotice,
+            useSessionAccess: props.useSessionAccess, useSessionStatus, selectHome, setNotice,
             bindScrollerRef: scroller.bindScrollerRef,
           }))
     }
@@ -747,9 +1814,20 @@ window.__ModuleLoader__.load({
         openTabs.has(workspace.workspaceId) && h('span', { className: 'dswt-badge dswt-badgeOpen' }, t('open'))))
     }
 
+    function HomeStart(props) {
+      const { renderFactorySlot, openWorkspaceFromHome } = props
+      return renderFactorySlot('conversation.content', {
+        variant: 'embedded',
+        phase: 'hero',
+        hero: true,
+        onWorkspaceSelected: openWorkspaceFromHome,
+      }, { fallback: null })
+    }
+
     function HomePanel(props) {
       const {
-        useWorkspaces, useSessions, useWorkspaceTabs, useDirectoryFlow, renderFactorySlot, t, openTab, addWorkspace,
+        useWorkspaces, useSessions, useWorkspaceTabs, useDirectoryFlow, renderFactorySlot, renderSlot, SessionProvider,
+        t, openTab, addWorkspace,
       } = props
       const snapshot = useWorkspaces(value => value)
       const directoryFlowAvailable = useDirectoryFlow(occupied => occupied)
@@ -809,7 +1887,11 @@ window.__ModuleLoader__.load({
                 ? h('div', { className: 'dswt-empty' }, t('noWorkspacesMatch'))
                 : h('div', { className: 'dswt-cards' }, items.map(workspace => h(HomeWorkspaceCard, {
                   key: workspace.workspaceId, workspace, sessions, archived, openTabs, t, openTab,
-                })))))
+                }))),
+          h('div', { className: 'dswt-homeStart' },
+            SessionProvider !== undefined && renderSlot !== undefined
+              ? h(SessionProvider, { session: undefined, empty: () => renderSlot('workspace-tabs.home.start', {}) })
+              : null)))
     }
 
     function SettingsRowText({ title, description, failed, t }) {
@@ -893,6 +1975,7 @@ window.__ModuleLoader__.load({
         const zhDisposer = ctx.locale.register(NS, 'zh', zh)
         return () => { enDisposer(); ruDisposer(); zhDisposer() }
       }, 'workspace-tabs: dictionaries')
+      const t = ctx.locale.bind(NS)
 
       const fallbackCompact = { getSnapshot: () => true, subscribe: () => () => {} }
       const fallbackStartup = { getSnapshot: () => 'last', subscribe: () => () => {} }
@@ -900,12 +1983,109 @@ window.__ModuleLoader__.load({
       const startupRef = config?.startupView ?? fallbackStartup
 
       const store = createStore(loadState())
+      const dialogStore = createStore({ workspaceId: null })
       const setState = (patch) => {
         const current = store.getSnapshot()
         const next = { ...current, ...patch }
         if (sameState(current, next)) return
         store.set(next)
         saveState(next)
+      }
+
+      const closeTabSettings = () => {
+        if (dialogStore.getSnapshot().workspaceId !== null) dialogStore.set({ workspaceId: null })
+      }
+      const openTabSettings = (workspaceId) => {
+        if (!store.getSnapshot().openTabs.includes(workspaceId)) return
+        if (dialogStore.getSnapshot().workspaceId !== workspaceId) dialogStore.set({ workspaceId })
+      }
+
+      const insertTab = (openTabs, workspaceId, tabPrefs, atGroupBoundary = false) => {
+        if (openTabs.includes(workspaceId)) return openTabs
+        const tabs = [...openTabs]
+        const pinned = tabPrefs[workspaceId]?.pinned === true
+        if (pinned || atGroupBoundary) {
+          const firstUnpinned = tabs.findIndex(id => tabPrefs[id]?.pinned !== true)
+          tabs.splice(firstUnpinned < 0 ? tabs.length : firstUnpinned, 0, workspaceId)
+          return tabs
+        }
+        tabs.push(workspaceId)
+        return tabs
+      }
+
+      const setTabPrefs = (workspaceId, patch, reorder) => {
+        const current = store.getSnapshot()
+        const merged = { ...(current.tabPrefs[workspaceId] ?? {}), ...patch }
+        if (typeof merged.pinned !== 'boolean') delete merged.pinned
+        if (typeof merged.showLabel !== 'boolean') delete merged.showLabel
+        if (typeof merged.icon !== 'string' || merged.icon === '') delete merged.icon
+        if (typeof merged.customIcon !== 'string' || merged.customIcon === '') delete merged.customIcon
+        const tabPrefs = { ...current.tabPrefs }
+        if (Object.keys(merged).length === 0) delete tabPrefs[workspaceId]
+        else tabPrefs[workspaceId] = merged
+        let openTabs = current.openTabs
+        if (reorder && openTabs.includes(workspaceId)) {
+          openTabs = insertTab(openTabs.filter(id => id !== workspaceId), workspaceId, tabPrefs, true)
+        }
+        setState({ tabPrefs, openTabs })
+      }
+
+      const setTabIcon = (workspaceId, icon) => {
+        if (icon !== undefined && !TAB_ICON_SET.has(icon)) return
+        setTabPrefs(workspaceId, { icon, customIcon: undefined }, false)
+      }
+
+      const setTabCustomIcon = (workspaceId, value) => {
+        const current = store.getSnapshot()
+        if (!current.openTabs.includes(workspaceId)) return false
+        if (value === undefined) {
+          setTabPrefs(workspaceId, { customIcon: undefined }, false)
+          return true
+        }
+        const customIcon = normalizeCustomIcon(value)
+        if (customIcon === undefined) return false
+        // A custom image becomes the tab's icon; clear the built-in choice so
+        // removing the custom source later falls back to the workspace default.
+        setTabPrefs(workspaceId, { customIcon, icon: undefined }, false)
+        return true
+      }
+
+      const setTabPinned = (workspaceId, pinned) => {
+        const current = store.getSnapshot()
+        if (!current.openTabs.includes(workspaceId)) return
+        if ((current.tabPrefs[workspaceId]?.pinned === true) === pinned) return
+        setTabPrefs(workspaceId, { pinned: pinned === true }, true)
+      }
+
+      const setTabShowLabel = (workspaceId, showLabel) => {
+        const current = store.getSnapshot()
+        if (!current.openTabs.includes(workspaceId)) return
+        if ((current.tabPrefs[workspaceId]?.showLabel === true) === showLabel) return
+        setTabPrefs(workspaceId, { showLabel: showLabel === true }, false)
+      }
+
+      const moveTab = (dragId, targetId, position) => {
+        if (dragId === targetId) return
+        const current = store.getSnapshot()
+        if (!current.openTabs.includes(dragId) || !current.openTabs.includes(targetId)) return
+        const pinned = id => current.tabPrefs[id]?.pinned === true
+        if (pinned(dragId) !== pinned(targetId)) return
+        const tabs = current.openTabs.filter(id => id !== dragId)
+        const targetIndex = tabs.indexOf(targetId)
+        if (targetIndex < 0) return
+        tabs.splice(targetIndex + (position === 'after' ? 1 : 0), 0, dragId)
+        setState({ openTabs: normalizeTabOrder(tabs, current.tabPrefs) })
+      }
+
+      const moveTabBy = (workspaceId, step) => {
+        const current = store.getSnapshot()
+        const index = current.openTabs.indexOf(workspaceId)
+        if (index < 0) return
+        const pinned = id => current.tabPrefs[id]?.pinned === true
+        const direction = step > 0 ? 1 : -1
+        const targetId = current.openTabs[index + direction]
+        if (targetId === undefined || pinned(targetId) !== pinned(workspaceId)) return
+        moveTab(workspaceId, targetId, direction > 0 ? 'after' : 'before')
       }
 
       const getWorkspaces = () => ctx.workspaces.list.getSnapshot()
@@ -931,7 +2111,7 @@ window.__ModuleLoader__.load({
 
       const setActiveWorkspace = (workspaceId) => {
         const current = store.getSnapshot()
-        const openTabs = current.openTabs.includes(workspaceId) ? current.openTabs : [...current.openTabs, workspaceId]
+        const openTabs = insertTab(current.openTabs, workspaceId, current.tabPrefs)
         setState({ openTabs, activeTab: workspaceId })
       }
 
@@ -982,6 +2162,11 @@ window.__ModuleLoader__.load({
         ctx.uiWorkspace.startSession(workspaceId)
       }
 
+      const openWorkspaceFromHome = (workspaceId, adopt) => {
+        setActiveWorkspace(workspaceId)
+        return Promise.resolve(ctx.uiWorkspace.openWorkspace(workspaceId, adopt))
+      }
+
       const addWorkspace = async (path) => {
         if (typeof path !== 'string') return undefined
         return ctx.workspaces.create({ path })
@@ -993,6 +2178,7 @@ window.__ModuleLoader__.load({
         const current = store.getSnapshot()
         const index = current.openTabs.indexOf(workspaceId)
         if (index < 0) return
+        if (dialogStore.getSnapshot().workspaceId === workspaceId) closeTabSettings()
         const openTabs = current.openTabs.filter(id => id !== workspaceId)
         if (current.activeTab !== workspaceId) {
           setState({ openTabs })
@@ -1015,15 +2201,37 @@ window.__ModuleLoader__.load({
       const reconcileWorkspaces = (workspaces) => {
         const ids = new Set(workspaces.items.map(item => item.workspaceId))
         const current = store.getSnapshot()
-        const openTabs = current.openTabs.filter(id => ids.has(id))
+        const tabPrefs = {}
+        for (const [workspaceId, pref] of Object.entries(current.tabPrefs)) {
+          if (ids.has(workspaceId)) tabPrefs[workspaceId] = pref
+        }
+        // The automatic default workspace starts pinned with its title visible.
+        // Explicit boolean choices written by the tab actions survive this step.
+        for (const workspace of workspaces.items) {
+          if (!isDefaultWorkspace(workspace)) continue
+          const pref = { ...(tabPrefs[workspace.workspaceId] ?? {}) }
+          let changed = false
+          if (typeof pref.pinned !== 'boolean') {
+            pref.pinned = true
+            changed = true
+          }
+          if (typeof pref.showLabel !== 'boolean') {
+            pref.showLabel = true
+            changed = true
+          }
+          if (changed) tabPrefs[workspace.workspaceId] = pref
+        }
+        const openTabs = normalizeTabOrder(current.openTabs.filter(id => ids.has(id)), tabPrefs)
         const lastSession = {}
         for (const [workspaceId, sessionId] of Object.entries(current.lastSession)) {
           if (ids.has(workspaceId)) lastSession[workspaceId] = sessionId
         }
+        const dialog = dialogStore.getSnapshot()
+        if (dialog.workspaceId !== null && !ids.has(dialog.workspaceId)) closeTabSettings()
         let activeTab = current.activeTab
         const activeRemoved = activeTab !== null && activeTab !== 'home' && !ids.has(activeTab)
         if (activeRemoved) activeTab = 'home'
-        setState({ openTabs, lastSession, activeTab })
+        setState({ openTabs, lastSession, activeTab, tabPrefs })
         return activeRemoved
       }
 
@@ -1137,6 +2345,8 @@ window.__ModuleLoader__.load({
             if (workspaces.phase === 'ready' && sessions.phase === 'ready') syncCurrent(workspaces, sessions, true)
           }
         })
+        const readyWorkspaces = getWorkspaces()
+        if (readyWorkspaces.phase === 'ready') reconcileWorkspaces(readyWorkspaces)
         maybeBootstrap()
         return () => {
           disposeWorkspaces()
@@ -1162,12 +2372,26 @@ window.__ModuleLoader__.load({
         },
       }
       const uiInjected = () => ({
-        hooks: { workspaceTabs: store, compactNewSession: compactRef, directoryFlow: directoryFlowSource },
+        hooks: {
+          workspaceTabs: store,
+          tabDialog: dialogStore,
+          compactNewSession: compactRef,
+          directoryFlow: directoryFlowSource,
+        },
         openTab: openWorkspaceTab,
         closeTab,
+        moveTab,
+        moveTabBy,
+        openTabSettings,
+        closeTabSettings,
+        setTabIcon,
+        setTabCustomIcon,
+        setTabPinned,
+        setTabShowLabel,
         selectHome,
         openSession,
         startNewSession,
+        openWorkspaceFromHome,
         addWorkspace,
         unarchiveSession,
       })
@@ -1184,6 +2408,9 @@ window.__ModuleLoader__.load({
           key: HOME_PANEL_ID,
           locale: NS,
           inject: uiInjected,
+          children: {
+            'workspace-tabs.home.start': { kind: 'single', scope: 'session-maybe' },
+          },
         }, HomePanel)
         homePanelReady = true
         if (bootstrapped && store.getSnapshot().activeTab === 'home') showHomePanel()
@@ -1192,6 +2419,12 @@ window.__ModuleLoader__.load({
           dispose()
         }
       })
+
+      ctx.slots.inject('workspace-tabs.home.start', () => ctx.slots.register({
+        name: 'workspace-tabs.home.start',
+        locale: NS,
+        inject: uiInjected,
+      }, HomeStart))
 
       ctx.slots.inject('sidebar.workspaces', () => ctx.slots.register({
         name: 'sidebar.workspaces',
@@ -1206,6 +2439,53 @@ window.__ModuleLoader__.load({
         order: 0,
         inject: () => ({ hooks: { compactNewSession: compactRef } }),
       }, NewSessionHoc))
+
+      ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+        name: 'shell.overlay',
+        id: 'workspace-tabs-tab-dialog',
+        order: 100,
+        locale: NS,
+        inject: uiInjected,
+      }, TabDialogHost))
+
+      ctx.inject(['contextMenus'], (scope) => {
+        scope.effect(() => scope.contextMenus.register({
+          id: 'workspace-tabs-tab',
+          target: 'workspaceTab',
+          order: 0,
+          observe: () => [store],
+          resolve: (target) => {
+            const workspaceId = target !== null && typeof target === 'object' ? target.workspaceId : undefined
+            if (typeof workspaceId !== 'string' || !store.getSnapshot().openTabs.includes(workspaceId)) return []
+            const pref = store.getSnapshot().tabPrefs[workspaceId] ?? {}
+            const pinned = pref.pinned === true
+            const actions = [
+              {
+                id: 'settings',
+                label: t('tabSettings.open'),
+                run: () => { openTabSettings(workspaceId) },
+              },
+              {
+                id: 'pin',
+                label: pinned ? t('tabSettings.unpin') : t('tabSettings.pin'),
+                run: () => { setTabPinned(workspaceId, !pinned) },
+              },
+              ...(pinned ? [{
+                id: 'show-title',
+                label: pref.showLabel === true ? t('tabMenu.hideTitle') : t('tabMenu.showTitle'),
+                run: () => { setTabShowLabel(workspaceId, pref.showLabel !== true) },
+              }] : []),
+              {
+                id: 'close',
+                label: t('tabMenu.close'),
+                separatorBefore: true,
+                run: () => { closeTab(workspaceId) },
+              },
+            ]
+            return actions
+          },
+        }), 'workspace-tabs: tab context menu')
+      })
 
       ctx.inject(['configForms'], (scope) => {
         const form = scope.configForms.get(SETTINGS_NS)

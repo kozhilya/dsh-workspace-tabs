@@ -4,7 +4,7 @@ A DeepSeek Harness (DSH) Web UI plugin that adds workspace tabs, a Home tab, and
 
 ## Requirements
 
-- DSH Web UI `0.3.0-rc.4` or a compatible `0.3.x` release (`engines.dsh: ^0.3.0-rc.4`).
+- DSH Web UI `0.3.0-rc.1` or a compatible `0.3.x` release (`engines.dsh: ^0.3.0-rc.1`).
 
 ## Install
 
@@ -43,20 +43,26 @@ The plugin package is the repository root. After changing files, re-install or r
 
 ## Features
 
-- **Tabs** in the Conversation header: a pinned **Home** tab and one tab per open workspace. Closing a tab keeps the workspace and its sessions; a closed workspace can be reopened from Home.
-- **Home** as a central panel with workspace cards, search, session counts, open-tab badges, and **Add workspace** through DSH's directory-picker flow.
+- **Tabs** on their own full-width row above the Conversation title: an icon-only **Home** tab with the DeepSeek mark and one tab per open workspace. Workspace tabs carry the sidebar session-row statuses. Their priority is **Waiting for input** (approval, question, plan review) over **Answer ready** (an unread or failed run) over **Work in progress**; the running indicator keeps rotating until the status changes. Pinned tabs that show their title also display a small pin in the upper-right corner of the tab icon. Closing a tab keeps the workspace and its sessions; a closed workspace can be reopened from Home.
+- **Tab interactions**: drag a workspace tab to reorder it, or press `Ctrl+Shift+Left/Right` while a tab is focused. Right-click a tab for **Tab settings**, **Pin/Unpin**, **Show title / Hide title** (pinned tabs), and **Close**; the sliders button at the end of the strip (or `F2`) opens settings for the active tab. Pinned tabs stay at the left and have no close button (close them from the menu or with a middle click). By default a pinned workspace tab is compact and icon-only; turn on **Show title** to display its name next to the icon; a pinned tab with a visible title also shows a pin glyph in the upper-right corner of its icon. The default workspace uses a house icon and starts pinned with its title shown; unpinning it or hiding its title is remembered. Other workspaces use the folder icon by default and can pick one of the built-in icons. The settings dialog offers the workspace's default icon, a built-in icon, or a custom image given as an absolute path on this computer or an `http(s)` URL, plus pin and (for pinned tabs) title switches; changes apply immediately and are saved with the tab state. The built-in icon set needs no extra dependency.
+- **Home** as a central panel with workspace cards, search, session counts, open-tab badges, and **Add workspace** through DSH's directory-picker flow. Below the cards it embeds DSH's standard new-chat form (the blank-conversation hero with its workspace dropdown); picking a workspace opens that workspace's blank session.
 - **Sidebar** replaces the workspace/session browser:
   - on a workspace tab it shows only that workspace's sessions, all of them in a scrollable list;
+  - session rows show the workspace session statuses; the row's primary indicator follows the same order: a pending choice, then an answer, then running work;
   - on Home it shows the workspace list;
   - archived sessions are hidden by default and can be shown; archived rows explain why they cannot be opened and offer **Restore**.
 - **Settings** in **Settings → General**:
   - **Startup tab** — last active tab or Home;
   - **Compact New session button** — hides the standard top button and shows a smaller button under the plugin shortcuts.
-- State (open tabs, active tab, and the last session of each workspace) is stored in `localStorage`.
+- State (open tabs, active tab, the last session of each workspace, and each tab's pin/title/icon preferences) is stored in `localStorage`.
 
 ## Usage notes
 
 - The tab strip is shown in Conversation and on Home. Global panels such as Plugins or Schedule replace the central panel, so the strip is not visible while they are open.
+- Dragging reorders tabs only inside the same group: pinned tabs among pinned tabs, and regular tabs among regular tabs. Pinned tabs always stay before regular tabs.
+- The **Home** tab is fixed: it cannot be closed, dragged, pinned/unpinned, or given a custom icon.
+- The automatic DSH workspace titled `default-workspace` is shown as the default workspace. Its house icon, pinned state, and visible title are defaults: an explicit unpin or title choice is saved and survives reloads.
+- **Custom tab icons**: in **Tab settings → Custom icon**, enter an absolute path to an image on the DSH computer (for example `C:\icons\app.ico`, `\\server\share\icon.png`, or `/home/me/icon.svg`) or an `http(s)` URL, then press **Apply** or Enter. Local files are loaded through DSH's authenticated `api/file` route (the same route used for local Markdown images); remote URLs are loaded directly by the browser with `referrerPolicy=no-referrer`. Relative paths and other URL schemes are rejected. The image must be readable by DSH (for local files) or reachable by the browser (for URLs). If it cannot be loaded, the tab and dialog show the built-in fallback icon and the dialog reports the failure; the broken source stays selected until you change it. Choosing a built-in icon clears the custom source; clearing the field returns to the workspace's default icon.
 - Opening a workspace tab with no remembered session uses the standard DSH flow, which reuses or creates a blank session in that workspace.
 - Archived sessions cannot be opened without restoring them first.
 - Session row actions and decorations from other plugins are not part of this version; the sidebar uses DSH's section scroll hand-off and the stock directory-picker flow.
@@ -72,5 +78,5 @@ The Host entry has no behavior besides the `Config` schema and settings registra
 
 ## Notes
 
-- The plugin is developed on DSH 0.3.0-rc.4. If a newer DSH release changes the slots or services used here, re-check the live registrations before upgrading `engines.dsh`.
+- The plugin is developed against DSH 0.3.0-rc.4 and its live slot registrations were rechecked on 0.3.0-rc.5. If a newer DSH release changes the slots or services used here, re-check the live registrations before upgrading `engines.dsh`.
 - No session-row context menu is implemented in this version; the stock DSH sidebar menu is not shown on the replacement rows.

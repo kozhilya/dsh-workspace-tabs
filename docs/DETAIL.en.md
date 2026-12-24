@@ -1,20 +1,24 @@
 # Workspace tabs
 
-Adds a compact tab strip to the Conversation header and a Home panel.
+Adds a full-width tab strip on its own row above the Conversation title and a Home panel.
 
 ## What it changes
 
-- **Tabs**: the pinned **Home** tab is always first. Every open workspace gets one tab; closing a tab removes only the tab, not the workspace or its sessions. The tab strip is shown in Conversation and on Home. Global panels such as Plugins or Schedule replace the central panel, so the tab strip is not visible while they are open.
-- **Home**: lists all workspaces as cards with search, session counts, open-tab badges, and **Add workspace** through DSH's directory-picker flow. A closed workspace can be opened again from Home.
+- **Tabs**: the pinned **Home** tab is always first. It is icon-only and carries the DeepSeek mark; the name remains available as its tooltip and accessible label. Every open workspace gets one tab; closing a tab removes only the tab, not the workspace or its sessions. A workspace tab shows a status marker derived from its sessions. Priority: **Waiting for input** (waiting for an answer/approval, plan awaiting review) over **Answer ready** (an unread or failed run) over **Work in progress**. The running indicator is a rotating spinner; on a pinned compact tab it keeps rotating inside the small status badge on the icon. The tab strip is shown in Conversation and on Home. Global panels such as Plugins or Schedule replace the central panel, so the tab strip is not visible while they are open.
+- **Tab interactions**: drag a workspace tab to reorder it, or press `Ctrl+Shift+Left/Right` while it is focused. Pinned tabs reorder among pinned tabs and regular tabs among regular tabs; pinned tabs always come first. Right-click opens the standard DSH menu with **Tab settings**, **Pin/Unpin**, **Show title / Hide title** (pinned tabs only), and **Close**. The sliders button at the end of the strip, or `F2`, opens settings for the active tab. Pinned tabs have no close button (use the menu, middle click, or Delete) and are compact icon-only tabs by default; **Show title** displays the workspace name next to the icon and adds a small pin in the upper-right corner of the tab icon with the tooltip **Pinned**. The settings dialog selects the workspace's default icon, one of the built-in icons, or a custom image source, and toggles pinning and, for pinned tabs, the title; changes apply immediately. The Home tab is fixed and has no settings.
+- **Default workspace**: DSH's automatic workspace with the stored title `default-workspace` uses a house icon and starts pinned with its title visible. Unpinning it or hiding its title is stored as an explicit choice, so reloads keep that choice. Other workspaces default to the folder icon and to compact pinned tabs.
+- **Custom icon**: **Tab settings → Custom icon** accepts an absolute image path on the DSH computer (for example `C:\icons\app.ico`, `\\server\share\icon.png`, or `/home/me/icon.png`) or an `http(s)` image URL. Apply, or press Enter. Local files are shown through DSH's authenticated `api/file` route; remote URLs are loaded by the browser directly without a referrer. Relative paths and other URL schemes are rejected with a message. When the image cannot be loaded, the tab and dialog keep the built-in fallback icon and the dialog explains the failure. A broken source stays selected until you change it. Selecting a built-in icon removes the custom source; clearing the field returns to the workspace's default icon. The custom source is saved in `localStorage` as part of the tab preferences.
+- **Home**: lists all workspaces as cards with search, session counts, open-tab badges, and **Add workspace** through DSH's directory-picker flow. Below the cards it embeds DSH's standard new-chat form (the blank-conversation hero with its workspace dropdown); picking a workspace opens that workspace's blank session. A closed workspace can be opened again from Home.
 - **Sidebar**: replaces the workspace/session browser with a focused browser:
-  - on a workspace tab it lists sessions of that workspace only, without the five-row limit;
+  - on a workspace tab it lists sessions of that workspace only, without the five-row limit; session rows show the status markers; the primary status follows the same priority: pending choice, then answer, then running work;
   - on Home it lists workspaces;
   - archived sessions are hidden by default and can be shown; an archived row explains why it cannot be opened and offers **Restore**.
 - **Settings**: **Compact New session button** hides the standard button at the top of the sidebar and places a smaller one under the plugin shortcuts. **Startup tab** chooses whether DSH opens the last active tab or Home after a reload.
 
 ## Notes and limits
 
-- The plugin stores open tabs, the active tab, and the last session of each workspace in the browser's `localStorage`.
+- The plugin stores open tabs, the active tab, the last session of each workspace, and tab pin/title/icon preferences (including a custom icon path or URL) in the browser's `localStorage`.
+- Local icon paths must be absolute and readable by the DSH process; remote icons must be reachable by the browser and served as images. The plugin does not persist image bytes, copy files, or proxy remote requests.
 - The session row in the sidebar supports opening and restoring; standard row actions and plugin decorations are intentionally left for a later version.
 - Only English, Russian, and Chinese interface dictionaries are included. Other DSH locales fall back to English.
 - Starting a workspace tab with no remembered session asks DSH to reuse or create a blank session in that workspace, which is the same behaviour as the standard workspace flow.
