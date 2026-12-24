@@ -41,6 +41,13 @@ Or install the local checkout through the plugin manager with `install_bundle` a
 
 The plugin package is the repository root. After changing files, re-install or recompose the plugin row through the plugin manager.
 
+The browser UI is authored as plain JavaScript ESM modules under `src/` (no TypeScript): components in `src/components/`, plugin wiring in `src/plugin/`, pure helpers in `src/lib/`, icon data in `src/icons/`, dictionaries in `src/locales/`, and styles in `src/styles.css`. DSH still loads the single generated bundle `client.js`. Do not edit that file by hand; change `src/` and rebuild it:
+
+```bash
+npm install
+npm run build
+```
+
 ## Features
 
 - **Tabs** on their own full-width row above the Conversation title: an icon-only **Home** tab with the DeepSeek mark and one tab per open workspace. Workspace tabs carry the sidebar session-row statuses. Their priority is **Waiting for input** (approval, question, plan review) over **Answer ready** (an unread or failed run) over **Work in progress**; the running indicator keeps rotating until the status changes. Pinned tabs that show their title also display a small pin in the upper-right corner of the tab icon. Closing a tab keeps the workspace and its sessions; a closed workspace can be reopened from Home.
@@ -71,8 +78,12 @@ The plugin package is the repository root. After changing files, re-install or r
 ## Development checks
 
 ```bash
+npm run build   # regenerate client.js with esbuild
 npm run check
+npm test
 ```
+
+`npm run check` verifies that the committed `client.js` matches `src/`, checks syntax and locale-key parity, and validates the package metadata. `npm test` runs the `node:test` unit tests for the pure helpers and tab actions plus a smoke test that loads the generated bundle through a mocked DSH module loader.
 
 The Host entry has no behavior besides the `Config` schema and settings registration; all UI runs in the Client module.
 

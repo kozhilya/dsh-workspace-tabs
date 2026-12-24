@@ -8,12 +8,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The browser UI is split into plain JavaScript ESM modules under `src/` (components, plugin logic, pure helpers, icon catalog, locales, and a CSS file) instead of one hand-maintained `client.js`. `client.js` is now a generated esbuild bundle that still exposes the same DSH module-loader entry; there is no TypeScript or build-time type checking. Use `npm run build` after editing `src/`.
 - Workspace tab status priority is now **Waiting for input** (approval/question/plan review) > **Answer ready** (unread/failed) > **Work in progress**; pending interactions are no longer hidden by running work in the same workspace.
 - The running indicator is now an explicit rotating spinner (also rotated inside the compact pinned-tab badge) with `prefers-reduced-motion` fallback; the Russian label is «Идёт работа», English «Working…».
 - Pinned tabs with a visible title show a small DSH pin glyph in the upper-right corner of the tab icon, with a localized tooltip and accessible label (**Закреплено** / Pinned).
 
 ### Added
 
+- `npm test` with `node:test` coverage for workspace/session status helpers, state persistence and tab ordering, custom icon validation, tab actions, and a bundle smoke test against mocked DSH services. `npm run check` now also verifies that `client.js` is up to date with `src/`.
 - Tab drag-and-drop reordering with same-group rules for pinned and regular tabs, plus `Ctrl+Shift+Left/Right` keyboard reordering.
 - Pinned tabs: pinned-first ordering, compact icon-only rendering by default, optional visible title, no close button, and pin/unpin actions; the Home tab stays fixed.
 - The Home tab is now icon-only and uses the official DeepSeek fish mark from DSH's own artwork; its name remains as tooltip and accessible label.
