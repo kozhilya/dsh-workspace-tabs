@@ -269,6 +269,7 @@ test('bundled apply installs styles, dictionaries, slots, menus, and settings ro
     'sidebar.workspaces',
     'sidebar.session.action',
     'shell.overlay',
+    'shell.overlay',
     'settings.general.item',
     'settings.general.item',
   ])
@@ -279,6 +280,7 @@ test('bundled apply installs styles, dictionaries, slots, menus, and settings ro
     'workspace-tabs: styles',
     'workspace-tabs: dictionaries',
     'workspace-tabs: state bridge',
+    'workspace-tabs: context menu opener',
     'workspace-tabs: tab context menu',
     'workspace-tabs: settings rows',
   ])

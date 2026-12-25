@@ -2,7 +2,7 @@
 import React from 'react'
 
 export const {
-  useCallback, useEffect, useMemo, useRef, useState,
+  useCallback, useEffect, useId, useMemo, useRef, useState,
 } = React
 export const h = React.createElement
 export default React

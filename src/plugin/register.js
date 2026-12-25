@@ -3,6 +3,7 @@ import { HomePanel, HomeStart } from '../components/HomePanel.js'
 import { CompactNewSessionRow, StartupViewRow } from '../components/SettingsRows.js'
 import { HeaderTabBar } from '../components/TabBar.js'
 import { TabDialogHost } from '../components/TabSettingsDialog.js'
+import { ArchiveDialogHost } from '../components/sidebar/ArchiveConfirmDialog.js'
 import { NewSessionHoc } from '../components/sidebar/NewSessionHoc.js'
 import { SidebarBrowser } from '../components/sidebar/SidebarBrowser.js'
 
@@ -12,7 +13,18 @@ export function registerUi(ctx, {
   openWorkspaceTab, closeTab, moveTab, moveTabBy, openTabSettings, closeTabSettings,
   setTabIcon, setTabCustomIcon, setTabPinned, setTabShowLabel,
   selectHome, openSession, startNewSession, openWorkspaceFromHome, addWorkspace, unarchiveSession,
+  archiveSession, pinSession, unpinSession, archiveRequest, settleArchive, stopAndArchive,
 }) {
+  let openerSource = null
+  let detachOpener = () => {}
+  const openerListeners = new Set()
+  const menuOpenerSource = {
+    getSnapshot: () => openerSource?.getSnapshot() ?? null,
+    subscribe: (listener) => {
+      openerListeners.add(listener)
+      return () => { openerListeners.delete(listener) }
+    },
+  }
   const directoryFlowSource = {
     getSnapshot: () =>
       ctx.slots.snapshot('factory:directory.browser').length > 0
@@ -31,6 +43,7 @@ export function registerUi(ctx, {
       tabDialog: dialogStore,
       compactNewSession: compactRef,
       directoryFlow: directoryFlowSource,
+      contextMenuOpener: menuOpenerSource,
     },
     openTab: openWorkspaceTab,
     closeTab,
@@ -48,6 +61,9 @@ export function registerUi(ctx, {
     openWorkspaceFromHome,
     addWorkspace,
     unarchiveSession,
+    archiveSession,
+    pinSession,
+    unpinSession,
   })
 
   ctx.slots.inject('conversation.header.leading', () => ctx.slots.register({
@@ -102,7 +118,37 @@ export function registerUi(ctx, {
     inject: uiInjected,
   }, TabDialogHost))
 
+  ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+    name: 'shell.overlay',
+    id: 'workspace-tabs-session-archive',
+    order: 101,
+    locale: NS,
+    inject: () => ({
+      hooks: { archiveRequest },
+      settleArchive,
+      stopAndArchive,
+    }),
+  }, ArchiveDialogHost))
+
   ctx.inject(['contextMenus'], (scope) => {
+    scope.effect(() => {
+      detachOpener()
+      const opener = scope.contextMenus.opener
+      if (opener !== undefined && typeof opener.subscribe === 'function') {
+        openerSource = opener
+        detachOpener = opener.subscribe(() => {
+          for (const listener of [...openerListeners]) listener()
+        })
+      } else {
+        openerSource = null
+      }
+      return () => {
+        detachOpener()
+        detachOpener = () => {}
+        openerSource = null
+        for (const listener of [...openerListeners]) listener()
+      }
+    }, 'workspace-tabs: context menu opener')
     scope.effect(() => scope.contextMenus.register({
       id: 'workspace-tabs-tab',
       target: 'workspaceTab',

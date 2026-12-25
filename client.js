@@ -56,11 +56,11 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) .dswt-ta
 header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) > :not([data-conversation-header-leading]) { grid-column: 1 / -1; }
 header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-slot="conversation.session.header"] > * { grid-column: 1 / -1; }
 .dswt-statusDot { position: relative; display: inline-block; flex: none; width: 10px; height: 10px; }
-.dswt-statusDot::after { content: ''; position: absolute; inset: 20%; border-radius: 50%; background: currentColor; }
+.dswt-statusDot::after { content: ''; position: absolute; inset: 20%; border-radius: 50%; corner-shape: round; background: currentColor; }
 .dswt-statusDot[data-state="done"] { color: var(--dsw-alias-state-success-primary); }
 .dswt-statusDot[data-state="warning"] { color: var(--dsw-alias-state-warn-primary); }
 .dswt-statusDot[data-state="error"] { color: var(--dsw-alias-state-error-primary); }
-    .dswt-statusSpinner { display: inline-block; flex: none; box-sizing: border-box; width: 12px; height: 12px; border: 1.5px solid var(--dsw-alias-label-tertiary); border-top-color: transparent; border-radius: 50%; animation: dswt-spin 1.5s linear infinite; will-change: transform; }
+    .dswt-statusSpinner { display: inline-block; flex: none; box-sizing: border-box; width: 12px; height: 12px; border: 1.5px solid var(--dsw-alias-label-tertiary); border-top-color: transparent; border-radius: 50%; corner-shape: round; animation: dswt-spin 1.5s linear infinite; will-change: transform; }
     @keyframes dswt-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .dswt-statusSpinner { animation: none; will-change: auto; } }
     .dswt-tabBar { display: flex; flex: 1 1 auto; align-items: flex-end; gap: 2px; width: 100%; min-width: 0; }
@@ -80,10 +80,10 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     .dswt-tabIconWrap { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; }
     .dswt-tabCustomIcon { display: block; flex: none; width: 16px; height: 16px; object-fit: contain; border-radius: 3px; pointer-events: none; }
     .dswt-previewCustomIcon { display: block; width: 20px; height: 20px; object-fit: contain; border-radius: 4px; }
-    .dswt-tabStatusBadge { position: absolute; right: -5px; bottom: -5px; display: inline-flex; align-items: center; justify-content: center; padding: 1px; border-radius: 50%; background: var(--dsw-alias-bg-base); pointer-events: none; }
+    .dswt-tabStatusBadge { position: absolute; right: -5px; bottom: -5px; display: inline-flex; align-items: center; justify-content: center; padding: 1px; border-radius: 50%; corner-shape: round; background: var(--dsw-alias-bg-base); pointer-events: none; }
     .dswt-tabStatusBadge .dswt-statusDot { width: 7px; height: 7px; }
     .dswt-tabStatusBadge .dswt-statusSpinner { width: 9px; height: 9px; border-width: 1.2px; }
-    .dswt-tabPinBadge { position: absolute; right: -5px; top: -5px; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; padding: 1px; box-sizing: border-box; border-radius: 50%; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-caption); pointer-events: none; }
+    .dswt-tabPinBadge { position: absolute; right: -5px; top: -5px; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; padding: 1px; box-sizing: border-box; border-radius: 50%; corner-shape: round; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-caption); pointer-events: none; }
     .dswt-tabTools { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin-bottom: 1px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
     .dswt-tabTools:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
     .dswt-tabTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -109,20 +109,45 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
 .dswt-searchInput { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; line-height: 18px; }
 .dswt-searchInput::placeholder { color: var(--dsw-alias-label-secondary); opacity: 0.75; }
 .dswt-listArea { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 6px 8px; }
-.dswt-row { display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 32px; padding: 4px 6px; border-radius: 8px; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 18px; cursor: pointer; }
-.dswt-row:hover { background: var(--dsw-alias-interactive-bg-hover); }
-.dswt-rowSelected { background: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 2px 0 0 var(--dsw-alias-brand-primary); }
-.dswt-rowArchived { color: var(--dsw-alias-label-secondary); opacity: 0.75; }
+.dswt-row { position: relative; display: flex; align-items: center; gap: var(--dsh-sidebar-label-gap, 6px); box-sizing: border-box; height: 32px; min-height: 32px; padding: 0 8px; padding-inline-start: calc(var(--dsh-sidebar-row-padding, 12px) - var(--dsh-sidebar-paint-inset, 3px)); border-inline: var(--dsh-sidebar-paint-inset, 3px) solid transparent; border-radius: var(--dsw-radius-md, 8px); background-clip: padding-box; color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 20px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.dswt-rowMenuOpen { background-color: var(--dsw-alias-interactive-bg-hover); }
+.dswt-rowSelected { background-color: var(--dsw-alias-interactive-bg-hover); box-shadow: inset 2px 0 0 var(--dsw-alias-state-business-primary); }
+.dswt-rowArchived .dswt-rowTitle { color: var(--dsw-alias-label-caption); }
+.dswt-rowSlot { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 20px; color: var(--dsw-alias-label-tertiary); }
 .dswt-rowTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dswt-rowTime { flex: none; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
-.dswt-restore { flex: none; height: 22px; padding: 0 6px; border: 0; border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-brand-primary); font: inherit; font-size: 11px; line-height: 18px; cursor: pointer; }
-.dswt-restore:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.dswt-rowResting { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-tertiary); }
+.dswt-rowTime { flex: none; font-size: 10px; line-height: 16px; color: var(--dsw-alias-label-tertiary); margin-inline-end: -1px; }
+.dswt-pinIndicator { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 20px; color: var(--dsw-alias-label-caption); }
+.dswt-rowResting .dswt-pinIndicator { margin-left: 0; }
+.dswt-rowActions { flex: none; display: none; align-items: center; gap: 12px; margin-left: 1px; }
+.dswt-rowQuickActions { display: contents; }
+.dswt-rowIconButton { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: -4px; border: 0; border-radius: var(--dsw-radius-xs, 4px); padding: 0; background: transparent; cursor: pointer; color: var(--dsw-alias-label-tertiary); }
+.dswt-rowIconButton > svg { width: 14px; height: 14px; }
+.dswt-rowIconButton:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -2px; }
+@media (hover: hover) {
+  .dswt-row:hover { background-color: var(--dsw-alias-interactive-bg-hover); }
+  .dswt-rowIconButton:hover { color: var(--dsw-alias-label-primary); }
+  .dswt-row:hover .dswt-rowActions,
+  .dswt-rowMenuOpen .dswt-rowActions,
+  html[data-input-modality='keyboard'] .dswt-row:focus-within .dswt-rowActions { display: inline-flex; }
+  .dswt-row:hover .dswt-rowResting,
+  .dswt-rowMenuOpen .dswt-rowResting,
+  html[data-input-modality='keyboard'] .dswt-row:focus-within .dswt-rowResting { display: none; }
+  .dswt-row:hover .dswt-rowTitle,
+  .dswt-rowMenuOpen .dswt-rowTitle { text-overflow: clip; }
+}
+@media (hover: none) {
+  .dswt-rowActions { display: inline-flex; }
+  .dswt-rowTime { display: none; }
+  .dswt-rowQuickActions > .dswt-rowIconButton { display: none; }
+  .dswt-rowQuickActions > .dswt-pinAction { display: inline-flex; order: -1; }
+}
 .dswt-wsRow { display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; text-align: left; cursor: pointer; }
 .dswt-wsRow:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .dswt-wsTitleRow { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .dswt-wsTitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; }
 .dswt-wsPath { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
-.dswt-badge { flex: none; padding: 1px 5px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 14px; }
+.dswt-badge { flex: none; padding: 1px 5px; border-radius: 999px; corner-shape: round; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); font-size: 10px; line-height: 14px; }
 .dswt-badgeOpen { color: var(--dsw-alias-brand-primary); }
 .dswt-notice { display: flex; flex: none; margin: 0 10px 6px; padding: 6px 8px; border-radius: 8px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 .dswt-noticeError { color: var(--dsw-alias-state-error-primary); }
@@ -149,15 +174,14 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
 .dswt-settingsText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .dswt-settingsTitle { color: var(--dsw-alias-label-primary); font-size: 14px; line-height: 20px; }
 .dswt-settingsDescription { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
-.dswt-settingsError { color: var(--dsw-alias-state-error-primary); font-size: 12px; line-height: 18px; }
 .dswt-segment { display: inline-flex; flex: none; gap: 2px; padding: 2px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); }
 .dswt-segmentButton { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 18px; cursor: pointer; }
 .dswt-segmentButtonActive { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l2); }
 .dswt-segmentButton:disabled { opacity: 0.6; cursor: default; }
-.dswt-switch { position: relative; flex: none; width: 38px; height: 22px; padding: 0; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: var(--dsw-alias-interactive-bg-hover); cursor: pointer; }
+.dswt-switch { position: relative; flex: none; width: 38px; height: 22px; padding: 0; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; corner-shape: round; background: var(--dsw-alias-interactive-bg-hover); cursor: pointer; }
 .dswt-switch[aria-checked="true"] { background: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
 .dswt-switch:disabled { opacity: 0.6; cursor: default; }
-.dswt-switchKnob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--dsw-alias-bg-base); transition: transform 120ms ease; }
+.dswt-switchKnob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; corner-shape: round; background: var(--dsw-alias-bg-base); transition: transform 120ms ease; }
 .dswt-switch[aria-checked="true"] .dswt-switchKnob { transform: translateX(16px); }
     :where(.dswt-tabBar, .dswt-sidebar, .dswt-home, .dswt-settingsRow, .dswt-dialogRoot) :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
     @media (prefers-reduced-motion: reduce) { .dswt-switchKnob { transition: none; } }
@@ -198,6 +222,12 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     .dswt-dialogRowTitle { color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
     .dswt-dialogRowDescription { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
     .dswt-dialogFooter { display: flex; flex: none; justify-content: flex-end; gap: 8px; padding: 0 24px 24px; }
+.dswt-archiveDesc { color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
+.dswt-archiveActivityLabel { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; font-weight: 500; }
+.dswt-archiveActivity { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 4px; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
+.dswt-dangerButton { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
+.dswt-dangerButton:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.dswt-settingsError { color: var(--dsw-alias-state-error-primary); font-size: 12px; line-height: 18px; }
 `;
 
   // src/locales/en.js
@@ -219,7 +249,6 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     noSessionsMatch: "No sessions match your search.",
     showArchived: "Show archived",
     hideArchived: "Hide archived",
-    restore: "Restore",
     restoreFailed: "Could not restore the session.",
     archivedNotice: "Archived sessions cannot be opened. Restore the session first.",
     archivedHidden: "Archived sessions are hidden ({n}).",
@@ -304,7 +333,38 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     "icon.layers": "Layers",
     "icon.git": "Branch",
     "icon.file": "Document",
-    "icon.box": "Box"
+    "icon.box": "Box",
+    "sessionActions": "Session actions for {name}",
+    "actionsArchive": "Archive",
+    "actionsUnarchive": "Unarchive",
+    "actionsPin": "Pin",
+    "actionsUnpin": "Unpin",
+    "menuArchiveSession": "Archive session",
+    "menuUnarchiveSession": "Unarchive session",
+    "menuPinSession": "Pin session",
+    "menuUnpinSession": "Unpin session",
+    "rowPinned": "Pinned",
+    "archiveConfirmTitle": "Stop and archive this session?",
+    "archiveConfirmDesc": "“{title}” still has work in progress. Archiving stops it first; you can restore the session later from the archived filter in the sidebar, and the stopped work will not resume on its own.",
+    "archiveConfirmActivity": "Work that will be stopped",
+    "archiveTurn": "The turn in progress",
+    "archiveSubagentsOne": "{n} running subagent: {names}",
+    "archiveSubagentsOther": "{n} running subagents: {names}",
+    "archiveJobsOne": "{n} background job: {names}",
+    "archiveJobsOther": "{n} background jobs: {names}",
+    "archiveSchedulesOne": "{n} scheduled reminder: {names}",
+    "archiveSchedulesOther": "{n} scheduled reminders: {names}",
+    "archiveOtherOne": "{n} other item of work ({kind})",
+    "archiveOtherOther": "{n} other items of work ({kind})",
+    "archiveListSeparator": ", ",
+    "archiveConfirmAction": "Stop and archive",
+    "archiveConfirmPending": "Stopping and archiving…",
+    cancel: "Cancel",
+    archiveDone: "Session archived. You can restore it from the archived filter.",
+    archiveFailed: "Could not archive the session.",
+    pinFailed: "Could not pin the session.",
+    unpinFailed: "Could not unpin the session.",
+    restoreDone: "Session restored."
   };
 
   // src/locales/ru.js
@@ -326,7 +386,6 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     noSessionsMatch: "Под запрос не попали сеансы.",
     showArchived: "Показать архивные",
     hideArchived: "Скрыть архивные",
-    restore: "Восстановить",
     restoreFailed: "Не удалось восстановить сеанс.",
     archivedNotice: "Архивный сеанс нельзя открыть. Сначала восстановите его.",
     archivedHidden: "Архивные сеансы скрыты ({n}).",
@@ -411,7 +470,38 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     "icon.layers": "Слои",
     "icon.git": "Ветка",
     "icon.file": "Документ",
-    "icon.box": "Коробка"
+    "icon.box": "Коробка",
+    "sessionActions": "Действия сеанса для {name}",
+    "actionsArchive": "Архив",
+    "actionsUnarchive": "Разархивировать",
+    "actionsPin": "Закрепить",
+    "actionsUnpin": "Открепить",
+    "menuArchiveSession": "Архив сеанса",
+    "menuUnarchiveSession": "Разархивировать сеанс",
+    "menuPinSession": "Закрепить сеанс",
+    "menuUnpinSession": "Открепить сеанс",
+    "rowPinned": "Закреплено",
+    "archiveConfirmTitle": "Остановить и заархивировать этот сеанс?",
+    "archiveConfirmDesc": "Над «{title}» все ещё ведётся работа. Архивирование останавливает её первым; восстановить сеанс можно позже из фильтра архивных в боковой панели, при этом остановленная работа не возобновится сама по себе.",
+    "archiveConfirmActivity": "Работа, которая будет остановлена",
+    "archiveTurn": "Текущий ход",
+    "archiveSubagentsOne": "{n} работающий субагент: {names}",
+    "archiveSubagentsOther": "{n} работающие субагенты: {names}",
+    "archiveJobsOne": "{n} фоновое задание: {names}",
+    "archiveJobsOther": "{n} фоновые задания: {names}",
+    "archiveSchedulesOne": "Запланированное напоминание {n}: {names}",
+    "archiveSchedulesOther": "Запланированные напоминания {n}: {names}",
+    "archiveOtherOne": "{n} другой элемент работы ({kind})",
+    "archiveOtherOther": "{n} прочие работы ({kind})",
+    "archiveListSeparator": ", ",
+    "archiveConfirmAction": "Остановить и заархивировать",
+    "archiveConfirmPending": "Остановка и архивирование…",
+    cancel: "Отмена",
+    archiveDone: "Сеанс заархивирован. Восстановить его можно в фильтре архивных.",
+    archiveFailed: "Не удалось заархивировать сеанс.",
+    pinFailed: "Не удалось закрепить сеанс.",
+    unpinFailed: "Не удалось открепить сеанс.",
+    restoreDone: "Сеанс восстановлен."
   };
 
   // src/locales/zh.js
@@ -433,7 +523,6 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     noSessionsMatch: "没有匹配的会话。",
     showArchived: "显示已归档",
     hideArchived: "隐藏已归档",
-    restore: "恢复",
     restoreFailed: "无法恢复会话。",
     archivedNotice: "已归档的会话无法打开，请先恢复。",
     archivedHidden: "已隐藏 {n} 个已归档会话。",
@@ -518,7 +607,38 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     "icon.layers": "层",
     "icon.git": "分支",
     "icon.file": "文档",
-    "icon.box": "盒子"
+    "icon.box": "盒子",
+    "sessionActions": "会话“{name}”的操作",
+    "actionsArchive": "归档会话",
+    "actionsUnarchive": "取消归档",
+    "actionsPin": "置顶会话",
+    "actionsUnpin": "取消置顶",
+    "menuArchiveSession": "归档会话",
+    "menuUnarchiveSession": "取消归档",
+    "menuPinSession": "置顶会话",
+    "menuUnpinSession": "取消置顶",
+    "rowPinned": "已置顶",
+    "archiveConfirmTitle": "停止并归档此会话？",
+    "archiveConfirmDesc": "“{title}”仍有正在进行的工作。归档会先停止这些工作；之后可在侧栏的已归档筛选中恢复会话，被停止的工作不会自动继续。",
+    "archiveConfirmActivity": "将被停止的工作",
+    "archiveTurn": "进行中的回合",
+    "archiveSubagentsOne": "{n} 个运行中的子智能体：{names}",
+    "archiveSubagentsOther": "{n} 个运行中的子智能体：{names}",
+    "archiveJobsOne": "{n} 个后台任务：{names}",
+    "archiveJobsOther": "{n} 个后台任务：{names}",
+    "archiveSchedulesOne": "{n} 条定时提醒：{names}",
+    "archiveSchedulesOther": "{n} 条定时提醒：{names}",
+    "archiveOtherOne": "{n} 项其他工作（{kind}）",
+    "archiveOtherOther": "{n} 项其他工作（{kind}）",
+    "archiveListSeparator": "、",
+    "archiveConfirmAction": "停止并归档",
+    "archiveConfirmPending": "正在停止并归档…",
+    cancel: "取消",
+    archiveDone: "会话已归档，可在已归档筛选中恢复。",
+    archiveFailed: "无法归档会话。",
+    pinFailed: "无法置顶会话。",
+    unpinFailed: "无法取消置顶会话。",
+    restoreDone: "会话已恢复。"
   };
 
   // src/constants.js
@@ -918,6 +1038,7 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
   var {
     useCallback,
     useEffect,
+    useId,
     useMemo,
     useRef,
     useState
@@ -1054,6 +1175,50 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     );
   }
   __name(ArchiveIcon, "ArchiveIcon");
+  function actionIconProps(size) {
+    return {
+      width: size,
+      height: size,
+      viewBox: "0 0 16 16",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": true,
+      focusable: "false"
+    };
+  }
+  __name(actionIconProps, "actionIconProps");
+  function RowArchiveIcon({ size = 14 }) {
+    return h(
+      "svg",
+      actionIconProps(size),
+      h("path", { d: "M13.5 2.5H2.5C1.94772 2.5 1.5 2.94772 1.5 3.5V4.5C1.5 5.05228 1.94772 5.5 2.5 5.5H13.5C14.0523 5.5 14.5 5.05228 14.5 4.5V3.5C14.5 2.94772 14.0523 2.5 13.5 2.5Z" }),
+      h("path", { d: "M2.5 5.5V13.5C2.5 13.7652 2.60536 14.0196 2.79289 14.2071C2.98043 14.3946 3.23478 14.5 3.5 14.5H12.5C12.7652 14.5 13.0196 14.3946 13.2071 14.2071C13.3946 14.0196 13.5 13.7652 13.5 13.5V5.5" }),
+      h("path", { d: "M6.5 9.5H9.5" })
+    );
+  }
+  __name(RowArchiveIcon, "RowArchiveIcon");
+  function RowUnarchiveIcon({ size = 14 }) {
+    return h(
+      "svg",
+      actionIconProps(size),
+      h("path", { d: "M3.5 2.5h9c.55 0 1 .45 1 1v1.3c0 .55-.45 1-1 1h-9c-.55 0-1-.45-1-1V3.5c0-.55.45-1 1-1Z" }),
+      h("path", { d: "M2.5 5.8v7c0 .55.45 1 1 1h9c.55 0 1-.45 1-1v-7" }),
+      h("path", { d: "M8 11.8V7.8M6.1 9.5 8 7.6l1.9 1.9" })
+    );
+  }
+  __name(RowUnarchiveIcon, "RowUnarchiveIcon");
+  function RowPinIcon({ size = 14, filled = false }) {
+    return h(
+      "svg",
+      { ...actionIconProps(size), fill: filled ? "currentColor" : "none" },
+      h("path", { d: "M9.97 1.71 13.16 3.94 10.9 8.12 11.52 11.61 10.72 12.74 2.53 7.01 3.32 5.87 6.81 5.26 9.97 1.71Z", fill: filled ? "currentColor" : "none" }),
+      h("path", { d: "M6.05 9.48C6.27 9.16 6.71 9.08 7.02 9.3C7.33 9.52 7.41 9.96 7.19 10.27L3.99 14.47L3.21 13.93L6.05 9.48Z", fill: "currentColor" })
+    );
+  }
+  __name(RowPinIcon, "RowPinIcon");
 
   // src/components/SearchField.js
   function SearchField({ value, onChange, placeholder, ariaLabel, inputRef }) {
@@ -1983,6 +2148,167 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
   }
   __name(TabDialogHost, "TabDialogHost");
 
+  // src/components/sidebar/ArchiveConfirmDialog.js
+  function useArchiveDialogLayer(dialogRef, onClose) {
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
+    useEffect(() => {
+      const dialog = dialogRef.current;
+      if (dialog === null || typeof document === "undefined") return void 0;
+      const previous = document.activeElement;
+      const focusable = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]';
+      const initial = dialog.querySelector("[data-archive-dialog-autofocus]") ?? dialog.querySelector(focusable) ?? dialog;
+      if (!dialog.contains(document.activeElement)) initial.focus({ preventScroll: true });
+      const onKeyDown = /* @__PURE__ */ __name((event) => {
+        if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.key === "Escape" && !event.shiftKey) {
+          event.preventDefault();
+          onCloseRef.current();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const items = Array.from(dialog.querySelectorAll(focusable)).filter((item) => !item.closest("[inert], [hidden]"));
+        if (items.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+        if (active === dialog || !dialog.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && active === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }, "onKeyDown");
+      document.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.removeEventListener("keydown", onKeyDown);
+        if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+      };
+    }, [dialogRef]);
+  }
+  __name(useArchiveDialogLayer, "useArchiveDialogLayer");
+  function activityLine(entry, t) {
+    const items = entry.items ?? [];
+    const n = items.length;
+    const names = items.map((item) => item.label ?? item.id).join(t("archiveListSeparator"));
+    switch (entry.kind) {
+      case "turn":
+        return t("archiveTurn");
+      case "subagent":
+        return n === 1 ? t("archiveSubagentsOne", { n, names }) : t("archiveSubagentsOther", { n, names });
+      case "job":
+        return n === 1 ? t("archiveJobsOne", { n, names }) : t("archiveJobsOther", { n, names });
+      case "schedule":
+        return n === 1 ? t("archiveSchedulesOne", { n, names }) : t("archiveSchedulesOther", { n, names });
+      default:
+        return n === 1 ? t("archiveOtherOne", { n, kind: entry.kind }) : t("archiveOtherOther", { n, kind: entry.kind });
+    }
+  }
+  __name(activityLine, "activityLine");
+  function ArchiveConfirmDialog(props) {
+    const { request, t, onClose, onConfirm } = props;
+    const dialogRef = useRef(null);
+    useArchiveDialogLayer(dialogRef, onClose);
+    const [archiving, setArchiving] = useState(false);
+    const [error, setError] = useState(null);
+    const close = /* @__PURE__ */ __name(() => {
+      if (archiving) return;
+      onClose();
+    }, "close");
+    const confirm = /* @__PURE__ */ __name(() => {
+      setArchiving(true);
+      setError(null);
+      Promise.resolve(onConfirm(request.sessionId)).then(() => {
+        setArchiving(false);
+        onClose();
+      }).catch((reason) => {
+        setArchiving(false);
+        setError(reason instanceof Error ? reason.message : String(reason));
+      });
+    }, "confirm");
+    const titleId = "dswt-archive-dialog-title";
+    return h(
+      "div",
+      { className: "dswt-dialogRoot" },
+      h("div", { className: "dswt-dialogMask", "aria-hidden": "true", onClick: close }),
+      h(
+        "div",
+        {
+          ref: dialogRef,
+          className: "dswt-dialog",
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-labelledby": titleId,
+          tabIndex: -1
+        },
+        h(
+          "div",
+          { className: "dswt-dialogHeader" },
+          h("h2", { id: titleId, className: "dswt-dialogTitle" }, t("archiveConfirmTitle")),
+          h("button", {
+            type: "button",
+            className: "dswt-dialogClose",
+            "aria-label": t("close"),
+            title: t("close"),
+            onClick: close
+          }, h(CloseIcon, { size: 14 }))
+        ),
+        h(
+          "div",
+          { className: "dswt-dialogBody" },
+          h("div", { className: "dswt-archiveDesc" }, t("archiveConfirmDesc", { title: request.displayTitle })),
+          h("div", { className: "dswt-archiveActivityLabel" }, t("archiveConfirmActivity")),
+          h(
+            "ul",
+            { className: "dswt-archiveActivity", "aria-label": t("archiveConfirmActivity") },
+            (request.activity ?? []).map((entry, index) => h("li", { key: `${entry.kind}-${index}` }, activityLine(entry, t)))
+          ),
+          error !== null && h("div", { className: "dswt-settingsError", role: "alert" }, error)
+        ),
+        h(
+          "div",
+          { className: "dswt-dialogFooter" },
+          h("button", {
+            type: "button",
+            className: "dswt-primaryButton",
+            "data-archive-dialog-autofocus": "true",
+            disabled: archiving,
+            onClick: close
+          }, t("cancel")),
+          h("button", {
+            type: "button",
+            className: "dswt-primaryButton dswt-dangerButton",
+            disabled: archiving,
+            onClick: confirm
+          }, archiving ? t("archiveConfirmPending") : t("archiveConfirmAction"))
+        )
+      )
+    );
+  }
+  __name(ArchiveConfirmDialog, "ArchiveConfirmDialog");
+  function ArchiveDialogHost(props) {
+    const { useArchiveRequest, t, settleArchive, stopAndArchive } = props;
+    const request = useArchiveRequest((snapshot) => snapshot);
+    if (request === null || request === void 0) return null;
+    return h(ArchiveConfirmDialog, {
+      key: request.sessionId,
+      request,
+      t,
+      onClose: /* @__PURE__ */ __name(() => {
+        settleArchive();
+      }, "onClose"),
+      onConfirm: /* @__PURE__ */ __name((sessionId) => stopAndArchive(sessionId), "onConfirm")
+    });
+  }
+  __name(ArchiveDialogHost, "ArchiveDialogHost");
+
   // src/components/sidebar/NewSessionHoc.js
   function NewSessionHoc(props) {
     const { useCompactNewSession } = props;
@@ -2065,51 +2391,140 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       row,
       archived,
       current,
+      pinned,
       statusKind,
       t,
       openSession,
       useSessionAccess,
+      archiveSession,
       unarchiveSession,
+      pinSession,
+      unpinSession,
       onArchivedClick,
-      onRestoreFailed
+      useMenuOpener,
+      renderFactorySlot,
+      useContextMenu,
+      onArchiveSuccess,
+      onArchiveFailed,
+      onRestoreSuccess,
+      onRestoreFailed,
+      onPinFailed
     } = props;
-    const canRestore = useSessionAccess(row.id, "workspace/unarchiveSession");
     const title = row.blank ? t("newSession") : row.title || t("untitled");
+    const target = row.blank ? void 0 : {
+      kind: "session",
+      value: { sessionId: row.id, displayTitle: row.title ?? "" }
+    };
+    const menuOpener = useId();
+    const useMenu = useMenuOpener ?? (() => false);
+    const menuOpen = useMenu((opener) => opener === menuOpener);
+    const useMenuBindings = useContextMenu ?? (() => void 0);
+    const menuBindings = useMenuBindings();
+    const canArchive = useSessionAccess(row.id, archived ? "workspace/unarchiveSession" : "workspace/archiveSession");
+    const canPinAccess = useSessionAccess(row.id, pinned ? "workspace/unpinSession" : "workspace/pinSession");
+    const canPin = !archived && canPinAccess;
     const open = /* @__PURE__ */ __name(() => {
       if (archived) onArchivedClick();
       else openSession(row.id);
     }, "open");
+    const triggerProps = target !== void 0 && menuBindings !== void 0 ? menuBindings.getTriggerProps(target, {
+      onKeyDown: /* @__PURE__ */ __name((event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        open();
+      }, "onKeyDown")
+    }, menuOpener) : {
+      onKeyDown: /* @__PURE__ */ __name((event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        open();
+      }, "onKeyDown")
+    };
     return h(
       "div",
       {
-        className: cx("dswt-row", current && !archived && "dswt-rowSelected", archived && "dswt-rowArchived"),
+        className: cx("dswt-row", current && !archived && "dswt-rowSelected", archived && "dswt-rowArchived", menuOpen && "dswt-rowMenuOpen"),
         role: "treeitem",
+        "data-row-key": `session:${row.id}`,
         "aria-selected": current && !archived,
         "aria-description": archived ? t("archivedNotice") : void 0,
         tabIndex: 0,
-        title: archived ? t("archivedNotice") : title,
+        title,
         onClick: open,
-        onKeyDown: /* @__PURE__ */ __name((event) => {
-          if (event.target !== event.currentTarget) return;
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          open();
-        }, "onKeyDown")
+        ...triggerProps
       },
-      !archived && !row.blank && h(TabStatusMarker, { kind: statusKind, t }),
+      h(
+        "span",
+        { className: "dswt-rowSlot" },
+        !archived && !row.blank ? h(TabStatusMarker, { kind: statusKind, t }) : null
+      ),
       h("span", { className: "dswt-rowTitle" }, title),
-      !row.blank && h("span", { className: "dswt-rowTime" }, relativeTimeLabel(row.updatedAt, t)),
-      archived && canRestore && h("button", {
-        type: "button",
-        className: "dswt-restore",
-        title: t("restore"),
-        onClick: /* @__PURE__ */ __name((event) => {
+      !row.blank && h(
+        "span",
+        { className: "dswt-rowResting" },
+        h("span", { className: "dswt-rowTime" }, relativeTimeLabel(row.updatedAt, t)),
+        pinned && !archived && h(
+          "span",
+          { className: "dswt-pinIndicator", role: "img", "aria-label": t("rowPinned"), title: t("rowPinned") },
+          h(RowPinIcon, { size: 14, filled: true })
+        )
+      ),
+      !row.blank && h(
+        "span",
+        { className: "dswt-rowActions", onClick: /* @__PURE__ */ __name((event) => {
           event.stopPropagation();
-          Promise.resolve(unarchiveSession(row.id)).catch(() => {
-            onRestoreFailed();
-          });
-        }, "onClick")
-      }, t("restore"))
+        }, "onClick") },
+        typeof renderFactorySlot === "function" && h(
+          "span",
+          null,
+          renderFactorySlot("contextMenu.button", {
+            target,
+            label: t("sessionActions", { name: title }),
+            size: "row",
+            opener: menuOpener
+          })
+        ),
+        h(
+          "span",
+          { className: "dswt-rowQuickActions" },
+          canArchive && h("button", {
+            type: "button",
+            className: "dswt-rowIconButton",
+            "aria-label": archived ? t("menuUnarchiveSession") : t("menuArchiveSession"),
+            title: archived ? t("actionsUnarchive") : t("actionsArchive"),
+            onClick: /* @__PURE__ */ __name(() => {
+              if (archived) {
+                Promise.resolve(unarchiveSession(row.id)).then(() => {
+                  onRestoreSuccess();
+                }).catch(() => {
+                  onRestoreFailed();
+                });
+                return;
+              }
+              Promise.resolve(archiveSession(row.id)).then((result) => {
+                if (result !== "refused") onArchiveSuccess();
+              }).catch(() => {
+                onArchiveFailed();
+              });
+            }, "onClick")
+          }, h(archived ? RowUnarchiveIcon : RowArchiveIcon, { size: 14 })),
+          canPin && h("button", {
+            type: "button",
+            className: cx("dswt-rowIconButton", pinned && "dswt-pinAction"),
+            "aria-label": pinned ? t("menuUnpinSession") : t("menuPinSession"),
+            title: pinned ? t("actionsUnpin") : t("actionsPin"),
+            onClick: /* @__PURE__ */ __name(() => {
+              const action = pinned ? unpinSession : pinSession;
+              Promise.resolve(action(row.id)).catch(() => {
+                onPinFailed(pinned);
+              });
+            }, "onClick")
+          }, h(RowPinIcon, { size: 14, filled: pinned }))
+        )
+      )
     );
   }
   __name(SessionRow, "SessionRow");
@@ -2156,11 +2571,17 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       t,
       openSession,
       unarchiveSession,
+      archiveSession,
+      pinSession,
+      unpinSession,
       useSessionAccess,
       useSessionStatus,
       selectHome,
       setNotice,
-      bindScrollerRef
+      bindScrollerRef,
+      useMenuOpener,
+      renderFactorySlot,
+      useContextMenu
     } = props;
     const statuses = useSessionStatus((snapshot2) => snapshot2);
     const archived = useMemo(() => new Set(snapshot.archivedSessionIds), [snapshot.archivedSessionIds]);
@@ -2195,7 +2616,7 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       null,
       h(
         "div",
-        { className: "dswt-sectionHeader" },
+        { className: "dswt-sectionHeader", "data-sidebar-workspace-header": "" },
         h("button", {
           type: "button",
           className: "dswt-iconButton",
@@ -2222,23 +2643,42 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       }),
       h(
         "div",
-        { ref: bindScrollerRef, className: "dswt-listArea", role: "tree", "aria-label": t("sessions") },
+        { ref: bindScrollerRef, className: "dswt-listArea", role: "tree", "aria-label": t("sessions"), "data-sidebar-list-area": "" },
         candidates.length === 0 ? h("div", { className: "dswt-empty" }, t("noSessions")) : visibleCandidates.length === 0 && archivedCount > 0 && !showArchived ? h("div", { className: "dswt-empty" }, t("archivedHidden", { n: archivedCount })) : visible.length === 0 ? h("div", { className: "dswt-empty" }, t("noSessionsMatch")) : visible.map((row) => h(SessionRow, {
           key: row.id,
           row,
           archived: archived.has(row.id),
           current: row.id === current,
+          pinned: pinnedIndex.has(row.id),
           statusKind: sessionRowStatus(row.id, statuses),
           t,
           openSession,
           useSessionAccess,
+          archiveSession,
           unarchiveSession,
+          pinSession,
+          unpinSession,
           onArchivedClick: /* @__PURE__ */ __name(() => {
             setNotice(t("archivedNotice"));
           }, "onArchivedClick"),
+          onArchiveSuccess: /* @__PURE__ */ __name(() => {
+            setNotice(t("archiveDone"));
+          }, "onArchiveSuccess"),
+          onArchiveFailed: /* @__PURE__ */ __name(() => {
+            setNotice({ text: t("archiveFailed"), tone: "error" });
+          }, "onArchiveFailed"),
+          onRestoreSuccess: /* @__PURE__ */ __name(() => {
+            setNotice(t("restoreDone"));
+          }, "onRestoreSuccess"),
           onRestoreFailed: /* @__PURE__ */ __name(() => {
-            setNotice(t("restoreFailed"));
-          }, "onRestoreFailed")
+            setNotice({ text: t("restoreFailed"), tone: "error" });
+          }, "onRestoreFailed"),
+          onPinFailed: /* @__PURE__ */ __name((wasPinned) => {
+            setNotice({ text: wasPinned ? t("unpinFailed") : t("pinFailed"), tone: "error" });
+          }, "onPinFailed"),
+          useMenuOpener,
+          renderFactorySlot,
+          useContextMenu
         }))
       )
     );
@@ -2266,7 +2706,12 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       openSession,
       startNewSession,
       addWorkspace,
-      unarchiveSession
+      unarchiveSession,
+      archiveSession,
+      pinSession,
+      unpinSession,
+      useContextMenuOpener,
+      useContextMenu
     } = props;
     const state = useWorkspaceTabs((snapshot2) => snapshot2);
     const snapshot = useWorkspaces((value) => value);
@@ -2278,7 +2723,7 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     const scroller = useSectionScroller();
     const [query, setQuery] = useState("");
     const [showArchived, setShowArchived] = useState(false);
-    const [notice, setNotice] = useState(null);
+    const [notice, setNoticeState] = useState(null);
     const [error, setError] = useState(null);
     const [flowOpen, setFlowOpen] = useState(false);
     const [pickingFolder, setPickingFolder] = useState(false);
@@ -2301,10 +2746,13 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       setSearchRequested(false);
       inputRef.current?.focus();
     }, [wide, searchRequested]);
+    const setNotice = useCallback((value) => {
+      setNoticeState(value === null || value === void 0 ? null : typeof value === "string" ? { text: value, tone: "status" } : value);
+    }, []);
     useEffect(() => {
       if (notice === null) return;
       const timer = setTimeout(() => {
-        setNotice(null);
+        setNoticeState(null);
       }, 5e3);
       return () => {
         clearTimeout(timer);
@@ -2392,7 +2840,10 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
         }, "onClick")
       }, h(PlusIcon, { size: 14 }), h("span", { className: "dswt-newSessionLabel" }, t("newSession"))),
       error !== null && h("div", { className: "dswt-notice dswt-noticeError", role: "alert" }, error),
-      notice !== null && h("div", { className: "dswt-notice", role: "status" }, notice),
+      notice !== null && h("div", {
+        className: cx("dswt-notice", notice.tone === "error" && "dswt-noticeError"),
+        role: notice.tone === "error" ? "alert" : "status"
+      }, notice.text),
       directoryFlowAvailable && renderFactorySlot("directory.browser", {
         open: flowOpen,
         busy: pickingFolder,
@@ -2430,11 +2881,17 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
         t,
         openSession,
         unarchiveSession,
+        archiveSession,
+        pinSession,
+        unpinSession,
         useSessionAccess: props.useSessionAccess,
         useSessionStatus,
         selectHome,
         setNotice,
-        bindScrollerRef: scroller.bindScrollerRef
+        bindScrollerRef: scroller.bindScrollerRef,
+        useMenuOpener: useContextMenuOpener,
+        renderFactorySlot,
+        useContextMenu
       })
     );
   }
@@ -2465,8 +2922,27 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     startNewSession,
     openWorkspaceFromHome,
     addWorkspace,
-    unarchiveSession
+    unarchiveSession,
+    archiveSession,
+    pinSession,
+    unpinSession,
+    archiveRequest,
+    settleArchive,
+    stopAndArchive
   }) {
+    let openerSource = null;
+    let detachOpener = /* @__PURE__ */ __name(() => {
+    }, "detachOpener");
+    const openerListeners = /* @__PURE__ */ new Set();
+    const menuOpenerSource = {
+      getSnapshot: /* @__PURE__ */ __name(() => openerSource?.getSnapshot() ?? null, "getSnapshot"),
+      subscribe: /* @__PURE__ */ __name((listener) => {
+        openerListeners.add(listener);
+        return () => {
+          openerListeners.delete(listener);
+        };
+      }, "subscribe")
+    };
     const directoryFlowSource = {
       getSnapshot: /* @__PURE__ */ __name(() => ctx.slots.snapshot("factory:directory.browser").length > 0 && ctx.slots.entries("sidebar.workspaces.directoryFlow").length > 0, "getSnapshot"),
       subscribe: /* @__PURE__ */ __name((listener) => {
@@ -2484,7 +2960,8 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
         workspaceTabs: store,
         tabDialog: dialogStore,
         compactNewSession: compactRef,
-        directoryFlow: directoryFlowSource
+        directoryFlow: directoryFlowSource,
+        contextMenuOpener: menuOpenerSource
       },
       openTab: openWorkspaceTab,
       closeTab,
@@ -2501,7 +2978,10 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       startNewSession,
       openWorkspaceFromHome,
       addWorkspace,
-      unarchiveSession
+      unarchiveSession,
+      archiveSession,
+      pinSession,
+      unpinSession
     }), "uiInjected");
     ctx.slots.inject("conversation.header.leading", () => ctx.slots.register({
       name: "conversation.header.leading",
@@ -2549,7 +3029,37 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       locale: NS,
       inject: uiInjected
     }, TabDialogHost));
+    ctx.slots.inject("shell.overlay", () => ctx.slots.register({
+      name: "shell.overlay",
+      id: "workspace-tabs-session-archive",
+      order: 101,
+      locale: NS,
+      inject: /* @__PURE__ */ __name(() => ({
+        hooks: { archiveRequest },
+        settleArchive,
+        stopAndArchive
+      }), "inject")
+    }, ArchiveDialogHost));
     ctx.inject(["contextMenus"], (scope) => {
+      scope.effect(() => {
+        detachOpener();
+        const opener = scope.contextMenus.opener;
+        if (opener !== void 0 && typeof opener.subscribe === "function") {
+          openerSource = opener;
+          detachOpener = opener.subscribe(() => {
+            for (const listener of [...openerListeners]) listener();
+          });
+        } else {
+          openerSource = null;
+        }
+        return () => {
+          detachOpener();
+          detachOpener = /* @__PURE__ */ __name(() => {
+          }, "detachOpener");
+          openerSource = null;
+          for (const listener of [...openerListeners]) listener();
+        };
+      }, "workspace-tabs: context menu opener");
       scope.effect(() => scope.contextMenus.register({
         id: "workspace-tabs-tab",
         target: "workspaceTab",
@@ -3018,6 +3528,29 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       return ctx.workspaces.create({ path });
     }, "addWorkspace");
     const unarchiveSession = /* @__PURE__ */ __name((sessionId) => ctx.uiWorkspace.unarchiveSession(sessionId), "unarchiveSession");
+    const archiveRequest = createStore(null);
+    const isActiveRefusal = /* @__PURE__ */ __name((reason) => reason instanceof Error && reason.name === "WorkspaceArchiveError" && reason.rpcError?.code === "workspace/session-active" && Array.isArray(reason.rpcError?.details?.activity), "isActiveRefusal");
+    const archiveSession = /* @__PURE__ */ __name((sessionId) => {
+      const sessions = getSessions();
+      const displayTitle = sessions.byId[sessionId]?.displayTitle ?? sessionId;
+      return ctx.uiWorkspace.archiveSession(sessionId).then(
+        () => "archived",
+        (reason) => {
+          if (isActiveRefusal(reason)) {
+            archiveRequest.set({ sessionId, displayTitle, activity: reason.rpcError.details.activity });
+            return "refused";
+          }
+          console.warn("session archive rejected:", reason);
+          throw reason;
+        }
+      );
+    }, "archiveSession");
+    const settleArchive = /* @__PURE__ */ __name(() => {
+      archiveRequest.set(null);
+    }, "settleArchive");
+    const stopAndArchive = /* @__PURE__ */ __name((sessionId) => ctx.uiWorkspace.archiveSession(sessionId, { stopActivity: true }), "stopAndArchive");
+    const pinSession = /* @__PURE__ */ __name((sessionId) => ctx.uiWorkspace.pinSession(sessionId), "pinSession");
+    const unpinSession = /* @__PURE__ */ __name((sessionId) => ctx.uiWorkspace.unpinSession(sessionId), "unpinSession");
     const closeTab = /* @__PURE__ */ __name((workspaceId) => {
       const current = store.getSnapshot();
       const index = current.openTabs.indexOf(workspaceId);
@@ -3073,7 +3606,13 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       startNewSession,
       openWorkspaceFromHome,
       addWorkspace,
-      unarchiveSession
+      unarchiveSession,
+      archiveSession,
+      pinSession,
+      unpinSession,
+      archiveRequest,
+      settleArchive,
+      stopAndArchive
     });
   }
   __name(apply, "apply");

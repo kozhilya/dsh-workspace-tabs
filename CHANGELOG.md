@@ -33,7 +33,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Workspace tabs in `conversation.header.leading` with a pinned Home tab; one tab per workspace, close/reopen behavior, keyboard navigation, and middle-click close.
 - Home panel registered as a keyed `main` panel with workspace cards, search, session counts, open-tab badges, and adding workspaces through DSH's `directory.browser` flow.
-- Replacement `sidebar.workspaces` browser: workspace list on Home, all sessions of the active workspace (no five-row limit), search, archived filter, restore action, and selected-session highlighting.
+- Replacement `sidebar.workspaces` browser: workspace list on Home, all sessions of the active workspace (no five-row limit), search, archived filter, selected-session highlighting, and stock-matching row actions: hover archive/unarchive and pin/unpin, pin marker, context-menu button, right-click standard session menu, and a confirmation dialog when archiving a session with running work.
 - Compact New session setting: hides the stock top button and renders a smaller button under the plugin shortcuts.
 - Startup tab setting (`last` / `home`) applied after DSH session restoration.
 - Open tabs, active tab, and last session per workspace persisted in `localStorage`; removed workspaces are reconciled.
@@ -44,7 +44,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Known limitations
 
 - The tab strip is hidden while a global panel (Plugins, Schedule, etc.) replaces the central area.
-- Standard session row actions and plugin decorations (`sidebar.workspaces.session.row.action`, `sidebar.session.row.*`) are not rendered by the replacement browser yet.
+- Session row decorations contributed through the stock `sidebar.session.row.*` slots are not rendered by the replacement browser yet; built-in archive, pin, and the standard session context menu are reimplemented in the plugin row.
 - Only en/ru/zh dictionaries are included; other DSH locales fall back to English.
 - Verified against DSH 0.3.0-rc.4. Browser visual verification is still pending.
 

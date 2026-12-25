@@ -57,7 +57,8 @@ npm run build
   - on a workspace tab it shows only that workspace's sessions, all of them in a scrollable list;
   - session rows show the workspace session statuses; the row's primary indicator follows the same order: a pending choice, then an answer, then running work;
   - on Home it shows the workspace list;
-  - archived sessions are hidden by default and can be shown; archived rows explain why they cannot be opened and offer **Restore**.
+  - archived sessions are hidden by default and can be shown; archived rows explain why they cannot be opened and offer an **Unarchive** action.
+  - session rows match the stock DSH behaviour: hovering reveals a context-menu button and archive/unarchive and pin/unpin actions, a pinned marker shows on pinned rows, the left accent stripe uses the same accent colour as the active tab, and right-clicking a row opens the standard session context menu (Pin, Rename, Fork, Copy ID, Archive, ...). Archiving a session that still runs work opens a confirmation dialog that lists that work and offers to stop and archive it.
 - **Settings** in **Settings → General**:
   - **Startup tab** — last active tab or Home;
   - **Compact New session button** — hides the standard top button and shows a smaller button under the plugin shortcuts.
@@ -72,7 +73,7 @@ npm run build
 - **Custom tab icons**: in **Tab settings → Custom icon**, enter an absolute path to an image on the DSH computer (for example `C:\icons\app.ico`, `\\server\share\icon.png`, or `/home/me/icon.svg`) or an `http(s)` URL, then press **Apply** or Enter. Local files are loaded through DSH's authenticated `api/file` route (the same route used for local Markdown images); remote URLs are loaded directly by the browser with `referrerPolicy=no-referrer`. Relative paths and other URL schemes are rejected. The image must be readable by DSH (for local files) or reachable by the browser (for URLs). If it cannot be loaded, the tab and dialog show the built-in fallback icon and the dialog reports the failure; the broken source stays selected until you change it. Choosing a built-in icon clears the custom source; clearing the field returns to the workspace's default icon.
 - Opening a workspace tab with no remembered session uses the standard DSH flow, which reuses or creates a blank session in that workspace.
 - Archived sessions cannot be opened without restoring them first.
-- Session row actions and decorations from other plugins are not part of this version; the sidebar uses DSH's section scroll hand-off and the stock directory-picker flow.
+- Session row actions and decorations contributed through the stock `sidebar.session.row.*` slots are not rendered by the replacement browser; the built-in archive, pin and context-menu actions are reimplemented in the plugin row. The sidebar uses DSH's section scroll hand-off and the stock directory-picker flow.
 - Interface locales included: English, Russian, and Chinese. Other DSH locales fall back to English.
 
 ## Development checks
@@ -90,4 +91,3 @@ The Host entry has no behavior besides the `Config` schema and settings registra
 ## Notes
 
 - The plugin is developed against DSH 0.3.0-rc.4 and its live slot registrations were rechecked on 0.3.0-rc.5. If a newer DSH release changes the slots or services used here, re-check the live registrations before upgrading `engines.dsh`.
-- No session-row context menu is implemented in this version; the stock DSH sidebar menu is not shown on the replacement rows.

@@ -1,5 +1,6 @@
 import React, { h, useCallback, useEffect, useRef, useState } from '../../react.js'
 import { HOME_PANEL_ID } from '../../constants.js'
+import { cx } from '../../lib/cx.js'
 import { currentSessionId } from '../../lib/workspaces.js'
 import { HomeIcon, PlusIcon, SearchIcon } from '../icons.js'
 import { HomeSidebarContent } from './HomeSidebarContent.js'
@@ -10,6 +11,7 @@ export function SidebarBrowser(props) {
     wide, expandSidebar, useWorkspaceTabs, useCompactNewSession,
     useWorkspaces, useSessions, useSessionStatus, usePanelInfo, useRemoteAccess, useDirectoryFlow,
     useSectionScroller, renderFactorySlot, t, openTab, selectHome, openSession, startNewSession, addWorkspace, unarchiveSession,
+    archiveSession, pinSession, unpinSession, useContextMenuOpener, useContextMenu,
   } = props
   const state = useWorkspaceTabs(snapshot => snapshot)
   const snapshot = useWorkspaces(value => value)
@@ -21,7 +23,7 @@ export function SidebarBrowser(props) {
   const scroller = useSectionScroller()
   const [query, setQuery] = useState('')
   const [showArchived, setShowArchived] = useState(false)
-  const [notice, setNotice] = useState(null)
+  const [notice, setNoticeState] = useState(null)
   const [error, setError] = useState(null)
   const [flowOpen, setFlowOpen] = useState(false)
   const [pickingFolder, setPickingFolder] = useState(false)
@@ -50,9 +52,15 @@ export function SidebarBrowser(props) {
     inputRef.current?.focus()
   }, [wide, searchRequested])
 
+  const setNotice = useCallback((value) => {
+    setNoticeState(value === null || value === undefined
+      ? null
+      : typeof value === 'string' ? { text: value, tone: 'status' } : value)
+  }, [])
+
   useEffect(() => {
     if (notice === null) return
-    const timer = setTimeout(() => { setNotice(null) }, 5000)
+    const timer = setTimeout(() => { setNoticeState(null) }, 5000)
     return () => { clearTimeout(timer) }
   }, [notice])
 
@@ -103,7 +111,10 @@ export function SidebarBrowser(props) {
       onClick: () => { startNewSession(mode === 'workspace' ? activeWorkspace.workspaceId : undefined) },
     }, h(PlusIcon, { size: 14 }), h('span', { className: 'dswt-newSessionLabel' }, t('newSession'))),
     error !== null && h('div', { className: 'dswt-notice dswt-noticeError', role: 'alert' }, error),
-    notice !== null && h('div', { className: 'dswt-notice', role: 'status' }, notice),
+    notice !== null && h('div', {
+      className: cx('dswt-notice', notice.tone === 'error' && 'dswt-noticeError'),
+      role: notice.tone === 'error' ? 'alert' : 'status',
+    }, notice.text),
     directoryFlowAvailable && renderFactorySlot('directory.browser', {
       open: flowOpen,
       busy: pickingFolder,
@@ -119,7 +130,9 @@ export function SidebarBrowser(props) {
       : h(WorkspaceSidebarContent, {
         workspace: activeWorkspace, sessions, snapshot, query, setQuery, inputRef,
         showArchived, setShowArchived, current, t, openSession, unarchiveSession,
+        archiveSession, pinSession, unpinSession,
         useSessionAccess: props.useSessionAccess, useSessionStatus, selectHome, setNotice,
         bindScrollerRef: scroller.bindScrollerRef,
+        useMenuOpener: useContextMenuOpener, renderFactorySlot, useContextMenu,
       }))
 }

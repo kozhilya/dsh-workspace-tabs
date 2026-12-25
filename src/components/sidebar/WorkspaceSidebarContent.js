@@ -7,8 +7,9 @@ import { SearchBoxRow, SessionRow } from './SidebarRows.js'
 export function WorkspaceSidebarContent(props) {
   const {
     workspace, sessions, snapshot, query, setQuery, inputRef, showArchived, setShowArchived,
-    current, t, openSession, unarchiveSession, useSessionAccess, useSessionStatus, selectHome, setNotice,
-    bindScrollerRef,
+    current, t, openSession, unarchiveSession, archiveSession, pinSession, unpinSession,
+    useSessionAccess, useSessionStatus, selectHome, setNotice,
+    bindScrollerRef, useMenuOpener, renderFactorySlot, useContextMenu,
   } = props
   const statuses = useSessionStatus(snapshot => snapshot)
   const archived = useMemo(() => new Set(snapshot.archivedSessionIds), [snapshot.archivedSessionIds])
@@ -47,7 +48,7 @@ export function WorkspaceSidebarContent(props) {
   const archivedCount = candidates.filter(row => archived.has(row.id)).length
   const visibleCandidates = candidates.filter(row => showArchived || !archived.has(row.id))
   return h(React.Fragment, null,
-    h('div', { className: 'dswt-sectionHeader' },
+    h('div', { className: 'dswt-sectionHeader', 'data-sidebar-workspace-header': '' },
       h('button', {
         type: 'button', className: 'dswt-iconButton', 'aria-label': t('home'), title: t('home'),
         onClick: () => { selectHome() },
@@ -57,7 +58,7 @@ export function WorkspaceSidebarContent(props) {
       query, setQuery, placeholder: t('searchSessions'), ariaLabel: t('searchSessions'), inputRef,
       archived: archivedCount > 0, showArchived, onToggleArchived: () => { setShowArchived(value => !value) }, t,
     }),
-    h('div', { ref: bindScrollerRef, className: 'dswt-listArea', role: 'tree', 'aria-label': t('sessions') },
+    h('div', { ref: bindScrollerRef, className: 'dswt-listArea', role: 'tree', 'aria-label': t('sessions'), 'data-sidebar-list-area': '' },
       candidates.length === 0
         ? h('div', { className: 'dswt-empty' }, t('noSessions'))
         : visibleCandidates.length === 0 && archivedCount > 0 && !showArchived
@@ -69,12 +70,23 @@ export function WorkspaceSidebarContent(props) {
             row,
             archived: archived.has(row.id),
             current: row.id === current,
+            pinned: pinnedIndex.has(row.id),
             statusKind: sessionRowStatus(row.id, statuses),
             t,
             openSession,
             useSessionAccess,
+            archiveSession,
             unarchiveSession,
+            pinSession,
+            unpinSession,
             onArchivedClick: () => { setNotice(t('archivedNotice')) },
-            onRestoreFailed: () => { setNotice(t('restoreFailed')) },
+            onArchiveSuccess: () => { setNotice(t('archiveDone')) },
+            onArchiveFailed: () => { setNotice({ text: t('archiveFailed'), tone: 'error' }) },
+            onRestoreSuccess: () => { setNotice(t('restoreDone')) },
+            onRestoreFailed: () => { setNotice({ text: t('restoreFailed'), tone: 'error' }) },
+            onPinFailed: wasPinned => { setNotice({ text: wasPinned ? t('unpinFailed') : t('pinFailed'), tone: 'error' }) },
+            useMenuOpener,
+            renderFactorySlot,
+            useContextMenu,
           }))))
 }

@@ -129,6 +129,31 @@ export function apply(ctx, config) {
 
   const unarchiveSession = (sessionId) => ctx.uiWorkspace.unarchiveSession(sessionId)
 
+  const archiveRequest = createStore(null)
+  const isActiveRefusal = (reason) => reason instanceof Error
+    && reason.name === 'WorkspaceArchiveError'
+    && reason.rpcError?.code === 'workspace/session-active'
+    && Array.isArray(reason.rpcError?.details?.activity)
+  const archiveSession = (sessionId) => {
+    const sessions = getSessions()
+    const displayTitle = sessions.byId[sessionId]?.displayTitle ?? sessionId
+    return ctx.uiWorkspace.archiveSession(sessionId).then(
+      () => 'archived',
+      (reason) => {
+        if (isActiveRefusal(reason)) {
+          archiveRequest.set({ sessionId, displayTitle, activity: reason.rpcError.details.activity })
+          return 'refused'
+        }
+        console.warn('session archive rejected:', reason)
+        throw reason
+      },
+    )
+  }
+  const settleArchive = () => { archiveRequest.set(null) }
+  const stopAndArchive = (sessionId) => ctx.uiWorkspace.archiveSession(sessionId, { stopActivity: true })
+  const pinSession = (sessionId) => ctx.uiWorkspace.pinSession(sessionId)
+  const unpinSession = (sessionId) => ctx.uiWorkspace.unpinSession(sessionId)
+
   const closeTab = (workspaceId) => {
     const current = store.getSnapshot()
     const index = current.openTabs.indexOf(workspaceId)
@@ -187,5 +212,11 @@ export function apply(ctx, config) {
     openWorkspaceFromHome,
     addWorkspace,
     unarchiveSession,
+    archiveSession,
+    pinSession,
+    unpinSession,
+    archiveRequest,
+    settleArchive,
+    stopAndArchive,
   })
 }

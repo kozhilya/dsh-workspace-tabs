@@ -8,3 +8,6 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+# Local temporary MCP/browser bundles (not part of the plugin)
+.local-bundles/
+.playwright-mcp/

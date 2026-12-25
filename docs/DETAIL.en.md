@@ -12,14 +12,15 @@ Adds a full-width tab strip on its own row above the Conversation title and a Ho
 - **Sidebar**: replaces the workspace/session browser with a focused browser:
   - on a workspace tab it lists sessions of that workspace only, without the five-row limit; session rows show the status markers; the primary status follows the same priority: pending choice, then answer, then running work;
   - on Home it lists workspaces;
-  - archived sessions are hidden by default and can be shown; an archived row explains why it cannot be opened and offers **Restore**.
+  - archived sessions are hidden by default and can be shown; an archived row explains why it cannot be opened and offers **Unarchive** in its hover action strip.
+  - session rows match the stock DSH behaviour: hover reveals a context-menu button plus archive/unarchive and pin/unpin actions, pinned rows show a pin marker, the selected row's left stripe uses the same accent colour as the active tab, and right-clicking opens the standard session context menu. Archiving running work opens a confirmation dialog that lists it and offers to stop and archive.
 - **Settings**: **Compact New session button** hides the standard button at the top of the sidebar and places a smaller one under the plugin shortcuts. **Startup tab** chooses whether DSH opens the last active tab or Home after a reload.
 
 ## Notes and limits
 
 - The plugin stores open tabs, the active tab, the last session of each workspace, and tab pin/title/icon preferences (including a custom icon path or URL) in the browser's `localStorage`.
 - Local icon paths must be absolute and readable by the DSH process; remote icons must be reachable by the browser and served as images. The plugin does not persist image bytes, copy files, or proxy remote requests.
-- The session row in the sidebar supports opening and restoring; standard row actions and plugin decorations are intentionally left for a later version.
+- The sidebar row reimplements the stock session actions (archive/unarchive, pin/unpin, context menu) but does not render decorations contributed through the stock `sidebar.session.row.*` slots.
 - Only English, Russian, and Chinese interface dictionaries are included. Other DSH locales fall back to English.
 - Starting a workspace tab with no remembered session asks DSH to reuse or create a blank session in that workspace, which is the same behaviour as the standard workspace flow.
 - The tab strip is hidden while a global panel (Plugins, Schedule, etc.) occupies the central area.

@@ -126,3 +126,31 @@ export function ArchiveIcon({ size = 16 }) {
     h('path', { d: 'M3 8.5h14' }),
     h('path', { d: 'M8 11.5h4' }))
 }
+
+/** Stock-style archive/ unarchive / pin / ellipsis action glyphs (viewBox 0 0 16 16). */
+function actionIconProps(size) {
+  return {
+    width: size, height: size, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor',
+    strokeWidth: 1, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false',
+  }
+}
+
+export function RowArchiveIcon({ size = 14 }) {
+  return h('svg', actionIconProps(size),
+    h('path', { d: 'M13.5 2.5H2.5C1.94772 2.5 1.5 2.94772 1.5 3.5V4.5C1.5 5.05228 1.94772 5.5 2.5 5.5H13.5C14.0523 5.5 14.5 5.05228 14.5 4.5V3.5C14.5 2.94772 14.0523 2.5 13.5 2.5Z' }),
+    h('path', { d: 'M2.5 5.5V13.5C2.5 13.7652 2.60536 14.0196 2.79289 14.2071C2.98043 14.3946 3.23478 14.5 3.5 14.5H12.5C12.7652 14.5 13.0196 14.3946 13.2071 14.2071C13.3946 14.0196 13.5 13.7652 13.5 13.5V5.5' }),
+    h('path', { d: 'M6.5 9.5H9.5' }))
+}
+
+export function RowUnarchiveIcon({ size = 14 }) {
+  return h('svg', actionIconProps(size),
+    h('path', { d: 'M3.5 2.5h9c.55 0 1 .45 1 1v1.3c0 .55-.45 1-1 1h-9c-.55 0-1-.45-1-1V3.5c0-.55.45-1 1-1Z' }),
+    h('path', { d: 'M2.5 5.8v7c0 .55.45 1 1 1h9c.55 0 1-.45 1-1v-7' }),
+    h('path', { d: 'M8 11.8V7.8M6.1 9.5 8 7.6l1.9 1.9' }))
+}
+
+export function RowPinIcon({ size = 14, filled = false }) {
+  return h('svg', { ...actionIconProps(size), fill: filled ? 'currentColor' : 'none' },
+    h('path', { d: 'M9.97 1.71 13.16 3.94 10.9 8.12 11.52 11.61 10.72 12.74 2.53 7.01 3.32 5.87 6.81 5.26 9.97 1.71Z', fill: filled ? 'currentColor' : 'none' }),
+    h('path', { d: 'M6.05 9.48C6.27 9.16 6.71 9.08 7.02 9.3C7.33 9.52 7.41 9.96 7.19 10.27L3.99 14.47L3.21 13.93L6.05 9.48Z', fill: 'currentColor' }))
+}
