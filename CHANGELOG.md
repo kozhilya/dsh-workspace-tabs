@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Pending interactions published by DSH as objects (`{ kind: 'approval' | 'question' | 'plan-review' }`) are normalized to their kind, so the yellow waiting indicator renders again in workspace tabs and session rows. Unknown pending kinds are ignored instead of masking unread or running work.
+
 ### Changed
 
 - The browser UI is split into plain JavaScript ESM modules under `src/` (components, plugin logic, pure helpers, icon catalog, locales, and a CSS file) instead of one hand-maintained `client.js`. `client.js` is now a generated esbuild bundle that still exposes the same DSH module-loader entry; there is no TypeScript or build-time type checking. Use `npm run build` after editing `src/`.

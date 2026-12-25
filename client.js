@@ -1259,6 +1259,14 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     return t("timeDays", { n: Math.floor(hours / 24) });
   }
   __name(relativeTimeLabel, "relativeTimeLabel");
+  var PENDING_URGENCY = { approval: 1, question: 2, "plan-review": 3 };
+  function pendingInteractionKind(interaction) {
+    if (typeof interaction === "string") return PENDING_URGENCY[interaction] === void 0 ? void 0 : interaction;
+    if (interaction === null || typeof interaction !== "object") return void 0;
+    const kind = interaction.kind;
+    return typeof kind === "string" && PENDING_URGENCY[kind] !== void 0 ? kind : void 0;
+  }
+  __name(pendingInteractionKind, "pendingInteractionKind");
   function workspaceTabStatus(workspace, sessions, statuses, archived) {
     let pending;
     let running = false;
@@ -1270,9 +1278,7 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
       if (row === void 0 || row.blank || row.origin === "subagent" || row.origin === "side") continue;
       const status = statuses.get(sessionId);
       if (status === void 0) continue;
-      if (status.pendingInteraction !== void 0) {
-        pending = moreUrgentPending(pending, status.pendingInteraction);
-      }
+      pending = moreUrgentPending(pending, pendingInteractionKind(status.pendingInteraction));
       if (status.running === true) {
         running = true;
       }
@@ -1287,17 +1293,17 @@ header:has([data-slot="conversation.header.leading"] .dswt-tabs-header) [data-sl
     return "idle";
   }
   __name(workspaceTabStatus, "workspaceTabStatus");
-  var PENDING_URGENCY = { approval: 1, question: 2, "plan-review": 3 };
   function moreUrgentPending(current, candidate) {
     if (candidate === void 0) return current;
     if (current === void 0) return candidate;
-    return (PENDING_URGENCY[candidate] ?? 0) > (PENDING_URGENCY[current] ?? 0) ? candidate : current;
+    return PENDING_URGENCY[candidate] > PENDING_URGENCY[current] ? candidate : current;
   }
   __name(moreUrgentPending, "moreUrgentPending");
   function sessionRowStatus(sessionId, statuses) {
     const status = statuses.get(sessionId);
     if (status === void 0) return "idle";
-    if (status.pendingInteraction !== void 0) return status.pendingInteraction;
+    const pending = pendingInteractionKind(status.pendingInteraction);
+    if (pending !== void 0) return pending;
     if (status.completionUnread === true) return status.completionFailed === true ? "failed" : "unread";
     if (status.running === true) return "running";
     return "idle";

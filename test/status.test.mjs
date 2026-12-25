@@ -81,6 +81,49 @@ test('session row status follows the same priority order', () => {
   assert.equal(sessionRowStatus('missing', statuses), 'idle')
 })
 
+test('pending interactions published by DSH as objects render as their kind', () => {
+  const dshApproval = { kind: 'approval', key: 'approval:1', sessionId: 'approval', toolName: 'pwsh' }
+  const dshQuestion = { kind: 'question', key: 'question:approval:1', sessionId: 'question' }
+  const dshPlanReview = { kind: 'plan-review', key: 'question:plan:1', sessionId: 'plan' }
+  const toStatus = interaction => ({ pendingInteraction: interaction, running: true, completionUnread: false })
+  const statuses = new Map([
+    ['approval', toStatus(dshApproval)],
+    ['question', toStatus(dshQuestion)],
+    ['plan', toStatus(dshPlanReview)],
+  ])
+
+  assert.equal(sessionRowStatus('approval', statuses), 'approval')
+  assert.equal(sessionRowStatus('question', statuses), 'question')
+  assert.equal(sessionRowStatus('plan', statuses), 'plan-review')
+
+  const approvalOnly = snapshot({ approval: toStatus(dshApproval) })
+  assert.equal(workspaceTabStatus(approvalOnly.workspace, approvalOnly.sessions, approvalOnly.statuses, approvalOnly.archived), 'approval')
+
+  const all = snapshot({
+    approval: toStatus(dshApproval),
+    question: toStatus(dshQuestion),
+    plan: toStatus(dshPlanReview),
+    failed,
+    running,
+  })
+  assert.equal(workspaceTabStatus(all.workspace, all.sessions, all.statuses, all.archived), 'plan-review')
+})
+
+test('pending interactions without a known kind do not mask unread or running work', () => {
+  const statuses = new Map([
+    ['running', { pendingInteraction: { kind: 'automation', key: 'automation:1' }, running: true }],
+    ['unread', { pendingInteraction: null, completionUnread: true }],
+    ['failed', { pendingInteraction: {}, completionUnread: true, completionFailed: true }],
+  ])
+  assert.equal(sessionRowStatus('running', statuses), 'running')
+  assert.equal(sessionRowStatus('unread', statuses), 'unread')
+  assert.equal(sessionRowStatus('failed', statuses), 'failed')
+
+  const unknownOnly = snapshot({ running: { pendingInteraction: { kind: 'automation' }, running: true } })
+  assert.equal(workspaceTabStatus(unknownOnly.workspace, unknownOnly.sessions, unknownOnly.statuses, unknownOnly.archived), 'running')
+  assert.equal(workspaceTabStatus(snapshot({}).workspace, snapshot({}).sessions, snapshot({}).statuses, snapshot({}).archived), 'idle')
+})
+
 test('relativeTimeLabel formats minute, hour, and day distances', () => {
   const t = (key, params = {}) => `${key}:${params.n ?? ''}`
   const now = Date.now()
